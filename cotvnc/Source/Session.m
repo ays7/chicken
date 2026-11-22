@@ -1303,6 +1303,97 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
         NSSize viewSize = NSMakeSize(size.width / fbScale, size.height / fbScale);
         _maxSize = viewSize;
         [rfbView setFrame:NSMakeRect(0, 0, viewSize.width, viewSize.height)];
+
+        if ([connection isKindOfClass:[RFBConnection class]]) {
+            // For VNC, never bounce writeSetDesktopSize: back in response to a
+            // server-initiated resize (which causes infinite ping-pong loops when
+            // multiple clients share a server). Instead, adapt the local window:
+            // shrink to fit smaller remote desktops, or add scrollbars when the
+            // remote desktop is larger than the window.
+            if (window && !_enteringInitialFullscreen) {
+                BOOL isFullScreen = (([window styleMask] & NSWindowStyleMaskFullScreen) != 0);
+                NSSize currentContent = [[window contentView] frame].size;
+                BOOL needH = (viewSize.width > currentContent.width);
+                BOOL needV = (viewSize.height > currentContent.height);
+
+                if (!isFullScreen) {
+                    NSSize desiredContent = currentContent;
+                    if (viewSize.width < currentContent.width) {
+                        desiredContent.width = viewSize.width;
+                    }
+                    if (viewSize.height < currentContent.height) {
+                        desiredContent.height = viewSize.height;
+                    }
+
+                    // Re-evaluate scrollbars accounting for scrollbar thickness
+                    NSSize scrollerContent = FrameSizeForContentSize(viewSize, needH, needV);
+                    if (desiredContent.width < scrollerContent.width) {
+                        needH = YES;
+                    }
+                    if (desiredContent.height < scrollerContent.height) {
+                        needV = YES;
+                    }
+
+                    NSSize requiredForView = FrameSizeForContentSize(viewSize, needH, needV);
+                    if (!needH && requiredForView.width < desiredContent.width) {
+                        desiredContent.width = requiredForView.width;
+                    }
+                    if (!needV && requiredForView.height < desiredContent.height) {
+                        desiredContent.height = requiredForView.height;
+                    }
+
+                    // If adding one scrollbar needs extra space on the perpendicular axis,
+                    // expand only up to the previous window size; otherwise enable its scrollbar.
+                    if (needH && !needV && requiredForView.height > desiredContent.height) {
+                        if (requiredForView.height <= currentContent.height) {
+                            desiredContent.height = requiredForView.height;
+                        } else {
+                            needV = YES;
+                        }
+                    } else if (needV && !needH && requiredForView.width > desiredContent.width) {
+                        if (requiredForView.width <= currentContent.width) {
+                            desiredContent.width = requiredForView.width;
+                        } else {
+                            needH = YES;
+                        }
+                    }
+
+                    horizontalScroll = needH;
+                    verticalScroll = needV;
+                    [scrollView setHasHorizontalScroller:horizontalScroll];
+                    [scrollView setHasVerticalScroller:verticalScroll];
+
+                    if (fabs(desiredContent.width - currentContent.width) >= 1.0 ||
+                        fabs(desiredContent.height - currentContent.height) >= 1.0) {
+                        NSRect oldFrame = [window frame];
+                        NSRect newFrame = [window frameRectForContentRect:NSMakeRect(0, 0, desiredContent.width, desiredContent.height)];
+                        newFrame.origin.x = oldFrame.origin.x;
+                        // Keep top-left corner anchored so the titlebar stays put
+                        newFrame.origin.y = oldFrame.origin.y + (oldFrame.size.height - newFrame.size.height);
+                        _suppressSetDesktopSizeOnWindowResize = YES;
+                        [window setFrame:newFrame display:YES];
+                        _suppressSetDesktopSizeOnWindowResize = NO;
+                    }
+                } else {
+                    horizontalScroll = needH;
+                    verticalScroll = needV;
+                    [scrollView setHasHorizontalScroller:horizontalScroll];
+                    [scrollView setHasVerticalScroller:verticalScroll];
+                }
+            } else {
+                [scrollView setHasHorizontalScroller:NO];
+                [scrollView setHasVerticalScroller:NO];
+            }
+
+            // Keep top-left of the remote desktop visible after resize
+            NSClipView *clipView = (NSClipView *)[scrollView contentView];
+            NSPoint scrollPt = NSMakePoint(0.0, MAX(0.0, viewSize.height - [scrollView contentSize].height));
+            NSRect targetBounds = NSMakeRect(scrollPt.x, scrollPt.y, [clipView bounds].size.width, [clipView bounds].size.height);
+            [clipView scrollToPoint:[clipView constrainBoundsRect:targetBounds].origin];
+            [scrollView reflectScrolledClipView:clipView];
+            return;
+        }
+
         [scrollView setHasHorizontalScroller:NO];
         [scrollView setHasVerticalScroller:NO];
 
@@ -1515,6 +1606,9 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 - (void)windowDidResize:(NSNotification *)aNotification
 {
     if ([connection serverSupportsSetDesktopSize] && ![self viewOnly]) {
+        if (_suppressSetDesktopSizeOnWindowResize) {
+            return;
+        }
         [scrollView setHasHorizontalScroller:NO];
         [scrollView setHasVerticalScroller:NO];
         // If not dragging live (e.g. zoom/maximize button or setupWindow), update the server immediately
@@ -1541,6 +1635,8 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 {
     [self saveCurrentWindowFrame];
     if ([connection serverSupportsSetDesktopSize] && ![self viewOnly]) {
+        [scrollView setHasHorizontalScroller:NO];
+        [scrollView setHasVerticalScroller:NO];
         // User finished dragging the window; send final size to server
         if ([self isInMultiMonitorFullScreen]) {
             [connection writeSetDesktopSize:[self multiMonitorBoundingBoxSize]];
@@ -1640,12 +1736,14 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
             }
         }
     } else if ([connection serverSupportsSetDesktopSize] && ![self viewOnly] && window && !_enteringInitialFullscreen) {
-        NSSize winSize = [[window contentView] frame].size;
-        uint32_t winW = ((uint32_t)winSize.width) & ~1;
-        uint32_t winH = (uint32_t)winSize.height;
-        if (winW >= 200 && winH >= 200 &&
-            (winW != ((uint32_t)_maxSize.width & ~1) || winH != (uint32_t)_maxSize.height)) {
-            [connection writeSetDesktopSize:winSize];
+        if (!([connection isKindOfClass:[RFBConnection class]] && [(RFBConnection *)connection receivedExternalResize])) {
+            NSSize winSize = [[window contentView] frame].size;
+            uint32_t winW = ((uint32_t)winSize.width) & ~1;
+            uint32_t winH = (uint32_t)winSize.height;
+            if (winW >= 200 && winH >= 200 &&
+                (winW != ((uint32_t)_maxSize.width & ~1) || winH != (uint32_t)_maxSize.height)) {
+                [connection writeSetDesktopSize:winSize];
+            }
         }
     }
 }

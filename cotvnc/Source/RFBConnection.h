@@ -87,6 +87,7 @@
 	NSDate *lastDesktopSizeTime;	// Track when last size was sent (for debouncing)
 	NSTimeInterval lastDesktopSizeSentTimestamp;
 	int desktopResizeAttempts;
+	BOOL _receivedExternalResize;	// YES when server resized to a size not requested by this client
 
     unsigned char   *writeBuffer;
     int             bufferLen;
@@ -117,6 +118,7 @@
 - (void)setServerVersion:(NSData*)aVersion;
 - (void)setCursor: (NSCursor *)aCursor;
 - (BOOL)serverSupportsSetDesktopSize;
+- (BOOL)receivedExternalResize;
 - (void)terminateConnection:(NSString*)aReason;
 - (void)authenticationFailed:(NSString *)aReason;
 - (void)promptForPassword;

@@ -267,6 +267,11 @@
     return _serverSupportsSetDesktopSize;
 }
 
+- (BOOL)receivedExternalResize
+{
+    return _receivedExternalResize;
+}
+
 - (void)terminateConnection:(NSString *)reason
 {
     DiagnosticLog(DiagnosticLogLevelBasic, @"[Conn %p fd=%d] RFBConnection terminateConnection: %@", self, [self fileDescriptor], reason);
@@ -368,7 +373,7 @@
     [session frameBufferUpdateComplete];
     isReceivingUpdate = NO;
 
-    if (_serverSupportsSetDesktopSize && ![self viewOnly] && [session window]) {
+    if (_serverSupportsSetDesktopSize && ![self viewOnly] && !_receivedExternalResize && [session window]) {
         NSWindow *win = [session window];
         if (![win inLiveResize] && (([win styleMask] & NSWindowStyleMaskFullScreen) != 0 || ![server_ fullscreen])) {
             NSSize winContentSize = [[win contentView] frame].size;
@@ -389,7 +394,21 @@
  * here. */
 - (void)frameBufferUpdateCompleteWithResize:(NSSize)newSize
 {
-    desktopResizeAttempts = 0;
+    BOOL matchesRequested = (fabs(newSize.width - lastDesktopSizeSent.width) <= 1.0 &&
+                             fabs(newSize.height - lastDesktopSizeSent.height) <= 1.0);
+    if (matchesRequested) {
+        desktopResizeAttempts = 0;
+        _receivedExternalResize = NO;
+    } else {
+        // Server resized to a dimension we did not request (e.g. another client
+        // resized a shared VNC session, or the remote OS changed resolution).
+        // Yield to the server's new size and suppress passive mismatch retries
+        // so multiple clients do not enter an infinite resize tug-of-war loop.
+        _receivedExternalResize = YES;
+        lastDesktopSizeSent = newSize;
+        desktopResizeAttempts = 3;
+    }
+
     [self sizeDisplay:newSize withPixelFormat:[frameBuffer pixelFormat]];
     [rfbProtocol setFrameBuffer:frameBuffer];
     NSSize fbSize = [frameBuffer size];
@@ -1129,6 +1148,7 @@ static NSData *compressZlib(NSData *uncompressedData) {
     [self writeBytes:(unsigned char*)&screen length:sz_rfbScreenLayout];
 
     // Update tracking
+    _receivedExternalResize = NO;
     lastDesktopSizeSent = size;
     lastDesktopSizeSentTimestamp = [NSDate timeIntervalSinceReferenceDate];
     lastDesktopSizeTime = [NSDate date];
