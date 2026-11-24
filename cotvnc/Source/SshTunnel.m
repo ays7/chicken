@@ -339,52 +339,75 @@ static NSMutableSet *sRunningTunnels = nil;
 
 - (void)processStringFromStderr:(NSString *)str
 {
+    NSString *trimmed = [str stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+
     // messages sent via our helper. These require a response.
-    if ([str hasPrefix:@"Chicken ssh-helper: "]) {
-        if ([str hasPrefix:@"Chicken ssh-helper: Password:"]
-                || [str hasSuffix:@"'s password:"]) {
+    if ([trimmed hasPrefix:@"Chicken ssh-helper: "]) {
+        if ([trimmed hasPrefix:@"Chicken ssh-helper: Password:"]
+                || [trimmed hasSuffix:@"'s password:"]) {
             if (state == SSH_STATE_OPENING) {
                 state = SSH_STATE_PROMPT;
                 [delegate getPassword];
             }
-        } else if ([str hasPrefix:@"Chicken ssh-helper: The authenticity of host "]) {
+        } else if ([trimmed hasPrefix:@"Chicken ssh-helper: The authenticity of host "]) {
             if (state == SSH_STATE_OPENING) {
-                [self firstTimeConnecting:str];
+                [self firstTimeConnecting:trimmed];
             }
-        } else if ([str hasPrefix:@"Chicken ssh-helper: Enter passphrase for "]) {
+        } else if ([trimmed hasPrefix:@"Chicken ssh-helper: Enter passphrase for "]) {
             if (state == SSH_STATE_OPENING || state == SSH_STATE_PROMPT) {
                 state = SSH_STATE_CLOSING;
                 [task terminate];
-                [delegate sshPassphraseRequired:str];
+                [delegate sshPassphraseRequired:trimmed];
             }
         } else
-            NSLog(@"Unknown message from helper: %@", str);
+            NSLog(@"Unknown message from helper: %@", trimmed);
 
     // messages sent by ssh itself.
-    } else if ([str hasPrefix:@"Enter passphrase for "] || [str containsString:@"Enter passphrase for "]) {
+    } else if ([trimmed hasPrefix:@"Enter passphrase for "] || [trimmed containsString:@"Enter passphrase for "]) {
         if (state == SSH_STATE_OPENING || state == SSH_STATE_PROMPT) {
             state = SSH_STATE_CLOSING;
             [task terminate];
-            [delegate sshPassphraseRequired:str];
+            [delegate sshPassphraseRequired:trimmed];
         }
 
     // messages sent by ssh itself.
-    } else if ([str hasPrefix:@"ssh: Could not resolve hostname"]) {
+    } else if ([trimmed hasPrefix:@"ssh: Could not resolve hostname"]) {
         NSString *fmt = NSLocalizedString(@"NoNamedServer", nil);
-        NSString *str = [NSString stringWithFormat:fmt, sshHost];
-        [self sshFailed:str];
-    } else if ([str hasPrefix:@"ssh: connect to host"]) {
-        if ([str hasSuffix:@"Connection refused\r"]) {
-            [self sshFailed:NSLocalizedString(@"ConnectRefused", nil)];
-        } else if ([str hasSuffix:@"Operation timed out\r"]) {
-            [self sshFailed:NSLocalizedString(@"ConnectTimedOut", nil)];
-        } else {
-            [self sshFailed:[[str componentsSeparatedByString:@": "]
-                                lastObject]];
+        NSString *err = [NSString stringWithFormat:fmt, sshHost];
+        [self sshFailed:err];
+    } else if ([trimmed hasPrefix:@"ssh: connect to host"]) {
+        NSString *reason = nil;
+        NSRange afterSsh = [trimmed rangeOfString:@": "];
+        if (afterSsh.location != NSNotFound) {
+            NSUInteger searchStart = NSMaxRange(afterSsh);
+            if (searchStart < [trimmed length]) {
+                NSRange sep = [trimmed rangeOfString:@": "
+                                             options:0
+                                               range:NSMakeRange(searchStart, [trimmed length] - searchStart)];
+                if (sep.location != NSNotFound) {
+                    reason = [trimmed substringFromIndex:NSMaxRange(sep)];
+                }
+            }
         }
-    } else if ([str hasPrefix:@"channel "])
-        [self tunnelError:str];
-    else if ([str length] > 0) {
+
+        if ([reason isEqualToString:@"Connection refused"]) {
+            [self sshFailed:NSLocalizedString(@"ConnectRefused", nil)];
+        } else if ([reason isEqualToString:@"Operation timed out"]) {
+            [self sshFailed:NSLocalizedString(@"ConnectTimedOut", nil)];
+        } else if (!reason || [reason length] == 0 ||
+                   [reason isEqualToString:@"0"] ||
+                   [reason isEqualToString:@"Undefined error: 0"] ||
+                   [reason isEqualToString:@"Network is unreachable"] ||
+                   [reason isEqualToString:@"No route to host"] ||
+                   [reason isEqualToString:@"Network is down"] ||
+                   [reason isEqualToString:@"Host is down"]) {
+            [self sshFailed:NSLocalizedString(@"ConnectUnreachable", nil)];
+        } else {
+            [self sshFailed:reason];
+        }
+    } else if ([trimmed hasPrefix:@"channel "])
+        [self tunnelError:trimmed];
+    else if ([trimmed length] > 0) {
         int         i;
         NSString    *dict[][2] = {
             {@"@@@@@@@@", @"SshKeyMismatch"},
@@ -396,14 +419,14 @@ static NSMutableSet *sRunningTunnels = nil;
             {@"ssh_askpass: exec(", @"SshScriptError"}};
         
         for (i = 0; i < sizeof(dict) / sizeof(*dict); i++) {
-            if ([str hasPrefix:dict[i][0]]) {
+            if ([trimmed hasPrefix:dict[i][0]]) {
                 if (dict[i][1])
                     [self sshFailed:NSLocalizedString(dict[i][1], nil)];
                 return;
             }
         }
 
-        NSLog(@"Unknown message from ssh error: %@", str);
+        NSLog(@"Unknown message from ssh error: %@", trimmed);
     }
 }
 

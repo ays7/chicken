@@ -119,25 +119,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Authentiation Required"
+            "value" : "Authentication Required"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Authentiation Required"
+            "value" : "Authentification requise"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Authentiation Required"
+            "value" : "Autenticazione richiesta"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Authentiation Required"
+            "value" : "認証が必要です"
           }
         }
       }
@@ -267,19 +267,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecting to %@..."
+            "value" : "Connexion à %@..."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecting to %@..."
+            "value" : "Connessione a %@..."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecting to %@..."
+            "value" : "%@ に接続中..."
           }
         }
       }
@@ -295,19 +295,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bytes Received: %@\nBytes Represented: %@\nCompression: %.2f\nRectangles: %u\nEncodings:%@"
+            "value" : "Octets reçus : %@\nOctets représentés : %@\nCompression : %.2f\nRectangles : %u\nEncodages : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bytes Received: %@\nBytes Represented: %@\nCompression: %.2f\nRectangles: %u\nEncodings:%@"
+            "value" : "Byte ricevuti: %@\nByte rappresentati: %@\nCompressione: %.2f\nRettangoli: %u\nCodifiche:%@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bytes Received: %@\nBytes Represented: %@\nCompression: %.2f\nRectangles: %u\nEncodings:%@"
+            "value" : "受信バイト数: %@\n表示バイト数: %@\n圧縮率: %.2f\n矩形数: %u\nエンコーディング:%@"
           }
         }
       }
@@ -351,19 +351,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server refused the connection"
+            "value" : "Le serveur a refusé la connexion"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server refused the connection"
+            "value" : "Il server ha rifiutato la connessione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server refused the connection"
+            "value" : "サーバが接続を拒否しました"
           }
         }
       }
@@ -379,19 +379,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The connection attempt timed out"
+            "value" : "La tentative de connexion a expiré"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The connection attempt timed out"
+            "value" : "Tentativo di connessione scaduto"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The connection attempt timed out"
+            "value" : "接続がタイムアウトしました"
           }
         }
       }
@@ -407,25 +407,78 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect to..."
+            "value" : "Se connecter à..."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect to..."
+            "value" : "Connetti a..."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect to..."
+            "value" : "接続..."
+          }
+        }
+      }
+    },
+    "ConnectUnreachable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server is unreachable. Check your network connection and try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur est inaccessible. Vérifiez votre connexion réseau et réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il server non è raggiungibile. Controlla la connessione di rete e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバに到達できません。ネットワーク接続を確認してもう一度お試しください。"
           }
         }
       }
     },
     "Continue" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続ける"
+          }
+        }
+      }
     },
     "defaultProfileName" : {
       "localizations" : {
@@ -478,7 +531,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Display %d is port %d"
+            "value" : "ディスプレイ %d はポート %d です"
           }
         }
       }
@@ -494,19 +547,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Connection Profiles..."
+            "value" : "Modifier les profils de connexion..."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Connection Profiles..."
+            "value" : "Modifica profili di connessione..."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Connection Profiles..."
+            "value" : "接続プロファイルを編集..."
           }
         }
       }
@@ -522,19 +575,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First time connecting"
+            "value" : "Première connexion"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First time connecting"
+            "value" : "Prima connessione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First time connecting"
+            "value" : "初回接続"
           }
         }
       }
@@ -550,19 +603,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The authenticity of the server could not be established. The server key fingerprint is %@. Are you sure you want to continue connecting?"
+            "value" : "L'authenticité du serveur n'a pas pu être établie. L'empreinte de la clé du serveur est %@. Voulez-vous vraiment continuer la connexion ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The authenticity of the server could not be established. The server key fingerprint is %@. Are you sure you want to continue connecting?"
+            "value" : "Impossibile stabilire l'autenticità del server. L'impronta della chiave del server è %@. Continuare comunque la connessione?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The authenticity of the server could not be established. The server key fingerprint is %@. Are you sure you want to continue connecting?"
+            "value" : "サーバの信頼性を確認できませんでした。サーバ鍵のフィンガープリントは %@ です。接続を続けますか？"
           }
         }
       }
@@ -810,19 +863,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate: couldn't allocate memory"
+            "value" : "Inflate : impossible d'allouer la mémoire"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate: couldn't allocate memory"
+            "value" : "Inflate: impossibile allocare memoria"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate: couldn't allocate memory"
+            "value" : "Inflate: メモリを確保できませんでした"
           }
         }
       }
@@ -833,6 +886,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Learn More..."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En savoir plus..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulteriori informazioni..."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳しくはこちら..."
           }
         }
       }
@@ -877,19 +948,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection abruptly closed"
+            "value" : "Connexion fermée brusquement"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection abruptly closed"
+            "value" : "Connessione chiusa bruscamente"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection abruptly closed"
+            "value" : "接続が突然閉じられました"
           }
         }
       }
@@ -905,19 +976,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection opened"
+            "value" : "Connexion ouverte"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection opened"
+            "value" : "Connessione aperta"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection opened"
+            "value" : "接続が開きました"
           }
         }
       }
@@ -1123,7 +1194,32 @@
       }
     },
     "NoNamedServer" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not resolve server %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de résoudre le serveur %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile risolvere il server %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバ %@ の名前を解決できませんでした"
+          }
+        }
+      }
     },
     "NoReconnection" : {
       "localizations" : {
@@ -1136,19 +1232,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not reconnect to server %@"
+            "value" : "Impossible de se reconnecter au serveur %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not reconnect to server %@"
+            "value" : "Impossibile riconnettersi al server %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not reconnect to server %@"
+            "value" : "サーバ %@ に再接続できませんでした"
           }
         }
       }
@@ -1164,19 +1260,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not a VNC server"
+            "value" : "Ce n'est pas un serveur VNC"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not a VNC server"
+            "value" : "Non è un server VNC"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not a VNC server"
+            "value" : "VNC サーバではありません"
           }
         }
       }
@@ -1348,7 +1444,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Port %d is display %d"
+            "value" : "ポート %d はディスプレイ %d です"
           }
         }
       }
@@ -1376,7 +1472,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Port %d"
+            "value" : "ポート %d"
           }
         }
       }
@@ -1392,19 +1488,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protocol error"
+            "value" : "Erreur de protocole"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protocol error"
+            "value" : "Errore di protocollo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protocol error"
+            "value" : "プロトコルエラー"
           }
         }
       }
@@ -1578,6 +1674,34 @@
         }
       }
     },
+    "ServerNotResolved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server address could not be resolved. Check your network connection and try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de résoudre l'adresse du serveur. Vérifiez votre connexion réseau et réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile risolvere l'indirizzo del server. Controlla la connessione di rete e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバのアドレスを解決できませんでした。ネットワーク接続を確認してもう一度お試しください。"
+          }
+        }
+      }
+    },
     "ServerInfo" : {
       "localizations" : {
         "en" : {
@@ -1589,19 +1713,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VNC Protocol Version: %d.%d\nVNC Screensize: %dx%d\nProtocol Parameters\n\tBits Per Pixel: %d\n\tDepth: %d\n\tByteorder: %@\n\tTruecolor: %@\n\tMaxValues (r/g/b): %d/%d/%d\n\tShift (r/g/b): %d/%d/%d"
+            "value" : "Version du protocole VNC : %d.%d\nTaille de l'écran VNC : %dx%d\nParamètres du protocole\n\tBits par pixel : %d\n\tProfondeur : %d\n\tOrdre des octets : %@\n\tCouleurs réelles : %@\n\tValeurs max (r/v/b) : %d/%d/%d\n\tDécalage (r/v/b) : %d/%d/%d"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VNC Protocol Version: %d.%d\nVNC Screensize: %dx%d\nProtocol Parameters\n\tBits Per Pixel: %d\n\tDepth: %d\n\tByteorder: %@\n\tTruecolor: %@\n\tMaxValues (r/g/b): %d/%d/%d\n\tShift (r/g/b): %d/%d/%d"
+            "value" : "Versione protocollo VNC: %d.%d\nDimensione schermo VNC: %dx%d\nParametri protocollo\n\tBit per pixel: %d\n\tProfondità: %d\n\tOrdine byte: %@\n\tTruecolor: %@\n\tValori max (r/g/b): %d/%d/%d\n\tShift (r/g/b): %d/%d/%d"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VNC Protocol Version: %d.%d\nVNC Screensize: %dx%d\nProtocol Parameters\n\tBits Per Pixel: %d\n\tDepth: %d\n\tByteorder: %@\n\tTruecolor: %@\n\tMaxValues (r/g/b): %d/%d/%d\n\tShift (r/g/b): %d/%d/%d"
+            "value" : "VNC プロトコルバージョン: %d.%d\nVNC 画面サイズ: %dx%d\nプロトコルパラメータ\n\tピクセルあたりビット数: %d\n\t深度: %d\n\tバイト順: %@\n\tTruecolor: %@\n\t最大値 (r/g/b): %d/%d/%d\n\tシフト (r/g/b): %d/%d/%d"
           }
         }
       }
@@ -1703,19 +1827,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not establish an SSH connection to server %@"
+            "value" : "Impossible d'établir une connexion SSH vers le serveur %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not establish an SSH connection to server %@"
+            "value" : "Impossibile stabilire una connessione SSH al server %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not establish an SSH connection to server %@"
+            "value" : "サーバ %@ への SSH 接続を確立できませんでした"
           }
         }
       }
@@ -1756,6 +1880,24 @@
             "state" : "translated",
             "value" : "SSH Key Passphrase Required"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phrase secrète de clé SSH requise"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase chiave SSH richiesta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 鍵のパスフレーズが必要です"
+          }
         }
       }
     },
@@ -1765,6 +1907,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your SSH private key is protected by a passphrase. Chicken Fork cannot prompt for SSH private key passphrases.\n\nTo use this key, please add it to your SSH agent or macOS Keychain:\n\n1. Run ssh-add in Terminal:\n   ssh-add\n\n2. Or store the passphrase in macOS Keychain:\n   ssh-add --apple-use-keychain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre clé privée SSH est protégée par une phrase secrète. Chicken Fork ne peut pas demander les phrases secrètes de clé privée SSH.\n\nPour utiliser cette clé, ajoutez-la à votre agent SSH ou au Trousseau macOS :\n\n1. Exécutez ssh-add dans le Terminal :\n   ssh-add\n\n2. Ou enregistrez la phrase secrète dans le Trousseau macOS :\n   ssh-add --apple-use-keychain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua chiave privata SSH è protetta da una passphrase. Chicken Fork non può richiedere le passphrase delle chiavi private SSH.\n\nPer usare questa chiave, aggiungila al tuo agente SSH o al Portachiavi di macOS:\n\n1. Esegui ssh-add nel Terminale:\n   ssh-add\n\n2. Oppure salva la passphrase nel Portachiavi di macOS:\n   ssh-add --apple-use-keychain"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 秘密鍵はパスフレーズで保護されています。Chicken Fork では SSH 秘密鍵のパスフレーズを入力できません。\n\nこの鍵を使用するには、SSH エージェントまたは macOS キーチェーンに追加してください：\n\n1. ターミナルで ssh-add を実行：\n   ssh-add\n\n2. または macOS キーチェーンにパスフレーズを保存：\n   ssh-add --apple-use-keychain"
           }
         }
       }
@@ -1809,19 +1969,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ssh program quit unexpectedly"
+            "value" : "Le programme ssh s'est fermé de manière inattendue"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ssh program quit unexpectedly"
+            "value" : "Il programma ssh è terminato in modo imprevisto"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ssh program quit unexpectedly"
+            "value" : "ssh プログラムが予期せず終了しました"
           }
         }
       }
@@ -1866,19 +2026,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: unknown subencoding received"
+            "value" : "Encodage Tight : sous-encodage inconnu reçu"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: unknown subencoding received"
+            "value" : "Codifica Tight: ricevuta sottocodifica sconosciuta"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: unknown subencoding received"
+            "value" : "Tight エンコーディング: 不明なサブエンコーディングを受信しました"
           }
         }
       }
@@ -1894,28 +2054,78 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate error\n"
+            "value" : "Erreur Inflate\n"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate error\n"
+            "value" : "Errore Inflate\n"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate error\n"
+            "value" : "Inflate エラー\n"
           }
         }
       }
     },
     "TightInflateInitErr" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tight encoding: inflateInit error"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encodage Tight : erreur inflateInit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codifica Tight: errore inflateInit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tight エンコーディング: inflateInit エラー"
+          }
+        }
+      }
     },
     "TightInflateInitErrMsg" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tight encoding: inflateInit error: %s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encodage Tight : erreur inflateInit : %s"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codifica Tight: errore inflateInit: %s"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tight エンコーディング: inflateInit エラー: %s"
+          }
+        }
+      }
     },
     "TightInflateInitError" : {
       "extractionState" : "stale",
@@ -1986,19 +2196,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: unknown filter code %@ received."
+            "value" : "Encodage Tight : code de filtre inconnu %@ reçu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: unknown filter code %@ received."
+            "value" : "Codifica Tight: ricevuto codice filtro sconosciuto %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: unknown filter code %@ received."
+            "value" : "Tight エンコーディング: 不明なフィルタコード %@ を受信しました。"
           }
         }
       }
@@ -2014,19 +2224,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: Wrong JPEG data received."
+            "value" : "Encodage Tight : données JPEG incorrectes reçues."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: Wrong JPEG data received."
+            "value" : "Codifica Tight: ricevuti dati JPEG errati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: Wrong JPEG data received."
+            "value" : "Tight エンコーディング: 不正な JPEG データを受信しました。"
           }
         }
       }
@@ -2042,19 +2252,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: palette with length 0 received"
+            "value" : "Encodage Tight : palette de longueur 0 reçue"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: palette with length 0 received"
+            "value" : "Codifica Tight: ricevuta tavolozza di lunghezza 0"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tight encoding: palette with length 0 received"
+            "value" : "Tight エンコーディング: 長さ 0 のパレットを受信しました"
           }
         }
       }
@@ -2099,19 +2309,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error with connect(): %s"
+            "value" : "Erreur avec connect() : %s"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error with connect(): %s"
+            "value" : "Errore con connect(): %s"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error with connect(): %s"
+            "value" : "connect() エラー: %s"
           }
         }
       }
@@ -2127,19 +2337,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't establish tunneled connection to server %@ port %d"
+            "value" : "Impossible d'établir une connexion par tunnel vers le serveur %@ port %d"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't establish tunneled connection to server %@ port %d"
+            "value" : "Impossibile stabilire una connessione tunnel al server %@ porta %d"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't establish tunneled connection to server %@ port %d"
+            "value" : "サーバ %@ ポート %d へのトンネル接続を確立できませんでした"
           }
         }
       }
@@ -2155,19 +2365,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The SSH server could not connect to the VNC server"
+            "value" : "Le serveur SSH n'a pas pu se connecter au serveur VNC"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The SSH server could not connect to the VNC server"
+            "value" : "Il server SSH non è riuscito a connettersi al server VNC"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The SSH server could not connect to the VNC server"
+            "value" : "SSH サーバが VNC サーバに接続できませんでした"
           }
         }
       }
@@ -2183,19 +2393,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error with socket(): %s"
+            "value" : "Erreur avec socket() : %s"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error with socket(): %s"
+            "value" : "Errore con socket(): %s"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error with socket(): %s"
+            "value" : "socket() エラー: %s"
           }
         }
       }
@@ -2323,19 +2533,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unknown rectangle encoding %d"
+            "value" : "Encodage de rectangle inconnu %d"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unknown rectangle encoding %d"
+            "value" : "Codifica rettangolo sconosciuta %d"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unknown rectangle encoding %d"
+            "value" : "不明な矩形エンコーディング %d"
           }
         }
       }
@@ -2351,25 +2561,50 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unknown rectangle encoding %d. (Previous encoding was %@)"
+            "value" : "Encodage de rectangle inconnu %d. (L'encodage précédent était %@)"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unknown rectangle encoding %d. (Previous encoding was %@)"
+            "value" : "Codifica rettangolo sconosciuta %d. (La codifica precedente era %@)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unknown rectangle encoding %d. (Previous encoding was %@)"
+            "value" : "不明な矩形エンコーディング %d。（直前のエンコーディングは %@）"
           }
         }
       }
     },
     "Username:" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Username:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom d'utilisateur :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome utente:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザ名:"
+          }
+        }
+      }
     },
     "yes" : {
       "extractionState" : "stale",
@@ -2401,7 +2636,32 @@
       }
     },
     "You are connecting to the RDP host \"%@\". The certificate couldn't be verified back to a root certificate. Your connection may not be secure. Do you want to continue?" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are connecting to the RDP host \"%@\". The certificate couldn't be verified back to a root certificate. Your connection may not be secure. Do you want to continue?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous vous connectez à l'hôte RDP « %@ ». Le certificat n'a pas pu être vérifié jusqu'à un certificat racine. Votre connexion peut ne pas être sécurisée. Voulez-vous continuer ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti stai connettendo all'host RDP \"%@\". Impossibile verificare il certificato fino a un certificato radice. La connessione potrebbe non essere sicura. Continuare?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RDP ホスト「%@」に接続しています。証明書をルート証明書まで検証できませんでした。接続が安全でない可能性があります。続けますか？"
+          }
+        }
+      }
     },
     "ZlibHexDeflateTooSmall" : {
       "localizations" : {
@@ -2414,19 +2674,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZlibHex encoding: deflate size smaller than expected"
+            "value" : "Encodage ZlibHex : taille deflate plus petite que prévu"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZlibHex encoding: deflate size smaller than expected"
+            "value" : "Codifica ZlibHex: dimensione deflate inferiore al previsto"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZlibHex encoding: deflate size smaller than expected"
+            "value" : "ZlibHex エンコーディング: deflate サイズが想定より小さすぎます"
           }
         }
       }
@@ -2471,25 +2731,50 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZlibHex encoding: inflate error: %s"
+            "value" : "Encodage ZlibHex : erreur inflate : %s"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZlibHex encoding: inflate error: %s"
+            "value" : "Codifica ZlibHex: errore inflate: %s"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZlibHex encoding: inflate error: %s"
+            "value" : "ZlibHex エンコーディング: inflate エラー: %s"
           }
         }
       }
     },
     "ZlibInflateErr" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zlib encoding: inflateInit error: %s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encodage Zlib : erreur inflateInit : %s"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codifica Zlib: errore inflateInit: %s"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zlib エンコーディング: inflateInit エラー: %s"
+          }
+        }
+      }
     },
     "ZlibInflateError" : {
       "extractionState" : "stale",
@@ -2589,19 +2874,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZRLE encoding: rectangle contained insufficient data"
+            "value" : "Encodage ZRLE : le rectangle contenait des données insuffisantes"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZRLE encoding: rectangle contained insufficient data"
+            "value" : "Codifica ZRLE: il rettangolo conteneva dati insufficienti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZRLE encoding: rectangle contained insufficient data"
+            "value" : "ZRLE エンコーディング: 矩形のデータが不足しています"
           }
         }
       }
@@ -2617,19 +2902,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZRLE encoding: unknown subencoding %d encountered"
+            "value" : "Encodage ZRLE : sous-encodage inconnu %d rencontré"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZRLE encoding: unknown subencoding %d encountered"
+            "value" : "Codifica ZRLE: incontrata sottocodifica sconosciuta %d"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZRLE encoding: unknown subencoding %d encountered"
+            "value" : "ZRLE エンコーディング: 不明なサブエンコーディング %d が見つかりました"
           }
         }
       }

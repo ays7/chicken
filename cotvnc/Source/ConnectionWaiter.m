@@ -174,6 +174,9 @@
                     errMsg = @"ConnectRefused";
                 } else if (errno == ETIMEDOUT) {
                     errMsg = @"ConnectTimedOut";
+                } else if (errno == ENETUNREACH || errno == EHOSTUNREACH ||
+                           errno == ENETDOWN || errno == EHOSTDOWN) {
+                    errMsg = @"ConnectUnreachable";
                 } else {
                     cause = @"connect()";
                     causeErr = errno;
@@ -189,8 +192,12 @@
     // exhausted all possible addresses -> failure
     @autoreleasepool {
         if (errMsg == nil) {
-            errMsg = [NSString stringWithFormat:@"%s: %@", strerror(causeErr),
-                                            cause];
+            if (causeErr == 0) {
+                errMsg = @"ConnectUnreachable";
+            } else {
+                errMsg = [NSString stringWithFormat:@"%s: %@", strerror(causeErr),
+                                                cause];
+            }
         }
         [self performSelectorOnMainThread: @selector(connectionFailed:)
                                withObject: errMsg waitUntilDone: NO];
@@ -248,8 +255,8 @@
     NSString *message;
     NSString *title = [NSString stringWithFormat:actionStr, host];
 
-    if (errNum == EAI_NONAME)
-        message = @"";
+    if (errNum == EAI_NONAME || errNum == EAI_AGAIN)
+        message = NSLocalizedString(@"ServerNotResolved", nil);
     else
         message = [NSString stringWithFormat:@"%s: getaddrinfo()",
                                 gai_strerror(errNum)];

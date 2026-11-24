@@ -199,6 +199,26 @@ enum {
     return nil;
 }
 
+- (NSString *)displayHostForMessages
+{
+    NSString *serverName = [server_ name];
+    if (serverName && [serverName length] > 0 &&
+        ![serverName isEqualToString:NSLocalizedString(@"RFBUntitledServerName", nil)]) {
+        return serverName;
+    }
+    BOOL isLocalhost = !host || [host length] == 0 ||
+                       [host isEqualToString:@"localhost"] ||
+                       [host isEqualToString:@"127.0.0.1"] ||
+                       [host isEqualToString:@"::1"];
+    if (isLocalhost && [server_ respondsToSelector:@selector(sshHost)]) {
+        NSString *sshHost = [server_ sshHost];
+        if (sshHost && [sshHost length] > 0) {
+            return sshHost;
+        }
+    }
+    return (host && [host length] > 0) ? host : @"server";
+}
+
 /* Begin a reconnection attempt to the server. */
 - (void)beginReconnect
 {
@@ -216,7 +236,7 @@ enum {
                                                       window:window];
     }
     NSString *templ = NSLocalizedString(@"NoReconnection", nil);
-    NSString *err = [NSString stringWithFormat:templ, host];
+    NSString *err = [NSString stringWithFormat:templ, [self displayHostForMessages]];
     [_reconnectWaiter setErrorStr:err];
     [self startTimerForReconnectSheet];
 }
