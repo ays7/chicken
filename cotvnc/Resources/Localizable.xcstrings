@@ -26,6 +26,12 @@
             "state" : "translated",
             "value" : "アドレス解決に失敗しました"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не вдалося визначити адресу"
+          }
         }
       }
     },
@@ -83,6 +89,12 @@
             "state" : "translated",
             "value" : "認証に失敗しました"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка автентифікації"
+          }
         }
       }
     },
@@ -111,6 +123,12 @@
             "state" : "translated",
             "value" : "認証に失敗しました（回数オーバー）"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка автентифікації (забагато невдалих спроб)"
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "認証が必要です"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібна автентифікація"
           }
         }
       }
@@ -196,6 +220,12 @@
             "state" : "translated",
             "value" : "キャンセル"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати"
+          }
         }
       }
     },
@@ -223,6 +253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接続"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключитися"
           }
         }
       }
@@ -253,6 +289,12 @@
             "state" : "translated",
             "value" : "接続中..."
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключення..."
+          }
         }
       }
     },
@@ -280,6 +322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ に接続中..."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключення до %@..."
           }
         }
       }
@@ -309,6 +357,12 @@
             "state" : "translated",
             "value" : "受信バイト数: %@\n表示バイト数: %@\n圧縮率: %.2f\n矩形数: %u\nエンコーディング:%@"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отримано байтів: %@\nВідображено байтів: %@\nСтиснення: %.2f\nПрямокутники: %u\nКодування:%@"
+          }
         }
       }
     },
@@ -336,6 +390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "終了"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З'єднання розірвано"
           }
         }
       }
@@ -365,6 +425,12 @@
             "state" : "translated",
             "value" : "サーバが接続を拒否しました"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер відхилив з'єднання"
+          }
         }
       }
     },
@@ -392,6 +458,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接続がタイムアウトしました"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час очікування підключення вичерпано"
           }
         }
       }
@@ -421,6 +493,12 @@
             "state" : "translated",
             "value" : "接続..."
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключитися до..."
+          }
         }
       }
     },
@@ -448,6 +526,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバに到達できません。ネットワーク接続を確認してもう一度お試しください。"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер недоступний. Перевірте мережеве з'єднання та повторіть спробу."
           }
         }
       }
@@ -477,6 +561,12 @@
             "state" : "translated",
             "value" : "続ける"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продовжити"
+          }
         }
       }
     },
@@ -504,6 +594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "デフォルト"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профіль за замовчуванням"
           }
         }
       }
@@ -533,6 +629,12 @@
             "state" : "translated",
             "value" : "ディスプレイ %d はポート %d です"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дисплей %d — це порт %d"
+          }
         }
       }
     },
@@ -560,6 +662,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接続プロファイルを編集..."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редагувати профілі підключення..."
           }
         }
       }
@@ -589,6 +697,12 @@
             "state" : "translated",
             "value" : "初回接続"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перше підключення"
+          }
         }
       }
     },
@@ -616,6 +730,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバの信頼性を確認できませんでした。サーバ鍵のフィンガープリントは %@ です。接続を続けますか？"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося підтвердити справжність сервера. Відбиток ключа сервера: %@. Ви впевнені, що хочете продовжити підключення?"
           }
         }
       }
@@ -877,6 +997,12 @@
             "state" : "translated",
             "value" : "Inflate: メモリを確保できませんでした"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inflate: не вдалося виділити пам'ять"
+          }
         }
       }
     },
@@ -904,6 +1030,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "詳しくはこちら..."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Докладніше..."
           }
         }
       }
@@ -962,6 +1094,12 @@
             "state" : "translated",
             "value" : "接続が突然閉じられました"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З'єднання раптово закрито"
+          }
         }
       }
     },
@@ -990,6 +1128,12 @@
             "state" : "translated",
             "value" : "接続が開きました"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З'єднання відкрито"
+          }
         }
       }
     },
@@ -1017,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "稼働中です"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прослуховування увімкнено"
           }
         }
       }
@@ -1104,6 +1254,12 @@
             "state" : "translated",
             "value" : "稼働していません"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прослуховування вимкнено"
+          }
         }
       }
     },
@@ -1190,6 +1346,12 @@
             "state" : "translated",
             "value" : "サーバ %@:%d に接続できませんでした。"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося підключитися до сервера %@ (порт %d)"
+          }
         }
       }
     },
@@ -1217,6 +1379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバ %@ の名前を解決できませんでした"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося визначити ім'я сервера %@"
           }
         }
       }
@@ -1246,6 +1414,12 @@
             "state" : "translated",
             "value" : "サーバ %@ に再接続できませんでした"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося повторно підключитися до сервера %@"
+          }
         }
       }
     },
@@ -1274,6 +1448,12 @@
             "state" : "translated",
             "value" : "VNC サーバではありません"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не VNC-сервер"
+          }
         }
       }
     },
@@ -1301,6 +1481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гаразд"
           }
         }
       }
@@ -1446,6 +1632,12 @@
             "state" : "translated",
             "value" : "ポート %d はディスプレイ %d です"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порт %d — це дисплей %d"
+          }
         }
       }
     },
@@ -1473,6 +1665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ポート %d"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порт %d"
           }
         }
       }
@@ -1502,6 +1700,12 @@
             "state" : "translated",
             "value" : "プロトコルエラー"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка протоколу"
+          }
         }
       }
     },
@@ -1529,6 +1733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再接続"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перепідключитися"
           }
         }
       }
@@ -1587,6 +1797,12 @@
             "state" : "translated",
             "value" : "新規サーバ"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий сервер"
+          }
         }
       }
     },
@@ -1614,6 +1830,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名称未設定"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер без назви"
           }
         }
       }
@@ -1643,6 +1865,12 @@
             "state" : "translated",
             "value" : "接続が切断されました。"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер закрив з'єднання"
+          }
         }
       }
     },
@@ -1670,6 +1898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバを保存：%s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запис на сервер: %s"
           }
         }
       }
@@ -1699,6 +1933,12 @@
             "state" : "translated",
             "value" : "サーバのアドレスを解決できませんでした。ネットワーク接続を確認してもう一度お試しください。"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося визначити адресу сервера. Перевірте мережеве з'єднання та повторіть спробу."
+          }
         }
       }
     },
@@ -1727,6 +1967,12 @@
             "state" : "translated",
             "value" : "VNC プロトコルバージョン: %d.%d\nVNC 画面サイズ: %dx%d\nプロトコルパラメータ\n\tピクセルあたりビット数: %d\n\t深度: %d\n\tバイト順: %@\n\tTruecolor: %@\n\t最大値 (r/g/b): %d/%d/%d\n\tシフト (r/g/b): %d/%d/%d"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версія протоколу VNC: %d.%d\nРозмір екрана VNC: %dx%d\nПараметри протоколу\n\tБітів на піксель: %d\n\tГлибина: %d\n\tПорядок байтів: %@\n\tTruecolor: %@\n\tМакс. значення (r/g/b): %d/%d/%d\n\tЗсув (r/g/b): %d/%d/%d"
+          }
         }
       }
     },
@@ -1754,6 +2000,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバからの応答"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер повідомляє"
           }
         }
       }
@@ -1841,6 +2093,12 @@
             "state" : "translated",
             "value" : "サーバ %@ への SSH 接続を確立できませんでした"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося встановити SSH-з'єднання із сервером %@"
+          }
         }
       }
     },
@@ -1898,6 +2156,12 @@
             "state" : "translated",
             "value" : "SSH 鍵のパスフレーズが必要です"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібна парольна фраза SSH-ключа"
+          }
         }
       }
     },
@@ -1925,6 +2189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SSH 秘密鍵はパスフレーズで保護されています。Chicken Fork では SSH 秘密鍵のパスフレーズを入力できません。\n\nこの鍵を使用するには、SSH エージェントまたは macOS キーチェーンに追加してください：\n\n1. ターミナルで ssh-add を実行：\n   ssh-add\n\n2. または macOS キーチェーンにパスフレーズを保存：\n   ssh-add --apple-use-keychain"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш приватний SSH-ключ захищено парольною фразою. Chicken Fork не може запитувати парольні фрази для приватних SSH-ключів.\n\nЩоб використовувати цей ключ, додайте його до SSH-агента або В'язки ключів macOS:\n\n1. Виконайте ssh-add у Терміналі:\n   ssh-add\n\n2. Або збережіть парольну фразу у В'язці ключів macOS:\n   ssh-add --apple-use-keychain"
           }
         }
       }
@@ -1983,6 +2253,12 @@
             "state" : "translated",
             "value" : "ssh プログラムが予期せず終了しました"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програма ssh несподівано завершила роботу"
+          }
         }
       }
     },
@@ -2040,6 +2316,12 @@
             "state" : "translated",
             "value" : "Tight エンコーディング: 不明なサブエンコーディングを受信しました"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Tight: отримано невідоме підкодування"
+          }
         }
       }
     },
@@ -2067,6 +2349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inflate エラー\n"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка Inflate\n"
           }
         }
       }
@@ -2096,6 +2384,12 @@
             "state" : "translated",
             "value" : "Tight エンコーディング: inflateInit エラー"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Tight: помилка inflateInit"
+          }
         }
       }
     },
@@ -2123,6 +2417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tight エンコーディング: inflateInit エラー: %s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Tight: помилка inflateInit: %s"
           }
         }
       }
@@ -2210,6 +2510,12 @@
             "state" : "translated",
             "value" : "Tight エンコーディング: 不明なフィルタコード %@ を受信しました。"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Tight: отримано невідомий код фільтра %@."
+          }
         }
       }
     },
@@ -2238,6 +2544,12 @@
             "state" : "translated",
             "value" : "Tight エンコーディング: 不正な JPEG データを受信しました。"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Tight: отримано пошкоджені дані JPEG."
+          }
         }
       }
     },
@@ -2265,6 +2577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tight エンコーディング: 長さ 0 のパレットを受信しました"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Tight: отримано палітру нульової довжини"
           }
         }
       }
@@ -2323,6 +2641,12 @@
             "state" : "translated",
             "value" : "connect() エラー: %s"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка connect(): %s"
+          }
         }
       }
     },
@@ -2350,6 +2674,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバ %@ ポート %d へのトンネル接続を確立できませんでした"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося встановити тунельоване з'єднання із сервером %@ (порт %d)"
           }
         }
       }
@@ -2379,6 +2709,12 @@
             "state" : "translated",
             "value" : "SSH サーバが VNC サーバに接続できませんでした"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH-сервер не зміг підключитися до VNC-сервера"
+          }
         }
       }
     },
@@ -2406,6 +2742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "socket() エラー: %s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка socket(): %s"
           }
         }
       }
@@ -2435,6 +2777,12 @@
             "state" : "translated",
             "value" : "未知の認証結果 %@"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невідомий authResult %@"
+          }
         }
       }
     },
@@ -2462,6 +2810,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知の認証方式 %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невідомий authType %@"
           }
         }
       }
@@ -2491,6 +2845,12 @@
             "state" : "translated",
             "value" : "未知のメッセージタイプ %@"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невідомий тип повідомлення %@"
+          }
         }
       }
     },
@@ -2518,6 +2878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知のメッセージタイプ %@. (Previous encoding was %@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невідомий тип повідомлення %@. (Попереднє кодування: %@)"
           }
         }
       }
@@ -2547,6 +2913,12 @@
             "state" : "translated",
             "value" : "不明な矩形エンコーディング %d"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невідоме кодування прямокутника %d"
+          }
         }
       }
     },
@@ -2575,6 +2947,12 @@
             "state" : "translated",
             "value" : "不明な矩形エンコーディング %d。（直前のエンコーディングは %@）"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невідоме кодування прямокутника %d. (Попереднє кодування: %@)"
+          }
         }
       }
     },
@@ -2602,6 +2980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ユーザ名:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ім'я користувача:"
           }
         }
       }
@@ -2660,6 +3044,12 @@
             "state" : "translated",
             "value" : "RDP ホスト「%@」に接続しています。証明書をルート証明書まで検証できませんでした。接続が安全でない可能性があります。続けますか？"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви підключаєтеся до RDP-вузла «%@». Не вдалося перевірити сертифікат до кореневого сертифіката. З'єднання може бути небезпечним. Продовжити?"
+          }
         }
       }
     },
@@ -2687,6 +3077,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ZlibHex エンコーディング: deflate サイズが想定より小さすぎます"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування ZlibHex: розмір deflate менший за очікуваний"
           }
         }
       }
@@ -2745,6 +3141,12 @@
             "state" : "translated",
             "value" : "ZlibHex エンコーディング: inflate エラー: %s"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування ZlibHex: помилка inflate: %s"
+          }
         }
       }
     },
@@ -2772,6 +3174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zlib エンコーディング: inflateInit エラー: %s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Zlib: помилка inflateInit: %s"
           }
         }
       }
@@ -2888,6 +3296,12 @@
             "state" : "translated",
             "value" : "ZRLE エンコーディング: 矩形のデータが不足しています"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування ZRLE: прямокутник містить недостатньо даних"
+          }
         }
       }
     },
@@ -2915,6 +3329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ZRLE エンコーディング: 不明なサブエンコーディング %d が見つかりました"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування ZRLE: виявлено невідоме підкодування %d"
           }
         }
       }

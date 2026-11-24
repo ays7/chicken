@@ -1018,6 +1018,7 @@
 				en,
 				ja,
 				it,
+				uk,
 			);
 			mainGroup = 29B97314FDCFA39411CA2CEA /* Chicken of the VNC */;
 			projectDirPath = "";
