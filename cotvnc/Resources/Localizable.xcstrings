@@ -1521,7 +1521,6 @@
       }
     },
     "PasteAnyways" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1550,7 +1549,6 @@
       }
     },
     "PasteConversionBody" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1579,7 +1577,6 @@
       }
     },
     "PasteConversionHeader" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1908,40 +1905,6 @@
         }
       }
     },
-    "ServerNotResolved" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The server address could not be resolved. Check your network connection and try again."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de résoudre l'adresse du serveur. Vérifiez votre connexion réseau et réessayez."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile risolvere l'indirizzo del server. Controlla la connessione di rete e riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サーバのアドレスを解決できませんでした。ネットワーク接続を確認してもう一度お試しください。"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не вдалося визначити адресу сервера. Перевірте мережеве з'єднання та повторіть спробу."
-          }
-        }
-      }
-    },
     "ServerInfo" : {
       "localizations" : {
         "en" : {
@@ -1972,6 +1935,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Версія протоколу VNC: %d.%d\nРозмір екрана VNC: %dx%d\nПараметри протоколу\n\tБітів на піксель: %d\n\tГлибина: %d\n\tПорядок байтів: %@\n\tTruecolor: %@\n\tМакс. значення (r/g/b): %d/%d/%d\n\tЗсув (r/g/b): %d/%d/%d"
+          }
+        }
+      }
+    },
+    "ServerNotResolved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server address could not be resolved. Check your network connection and try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de résoudre l'adresse du serveur. Vérifiez votre connexion réseau et réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile risolvere l'indirizzo del server. Controlla la connessione di rete e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバのアドレスを解決できませんでした。ネットワーク接続を確認してもう一度お試しください。"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося визначити адресу сервера. Перевірте мережеве з'єднання та повторіть спробу."
           }
         }
       }
