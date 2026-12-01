@@ -40,6 +40,7 @@
 /* #undef WITH_IOSAUDIO */
 /* #undef WITH_OPENSLES */
 /* #undef WITH_AAUDIO */
+/* #undef WITH_SDL_AUDIO */
 /* #undef WITH_GSM */
 /* #undef WITH_LAME */
 /** If defined Opus codec support is available.
@@ -62,8 +63,17 @@
 /* #undef WITH_MEDIA_FOUNDATION */
 /* #undef WITH_MEDIACODEC */
 /* #undef WITH_GFX_AV1 */
+/* #undef WITH_GFX_AV2 */
+/* #undef WITH_GFX_AV2_I444 */
 /* #undef WITH_GFX_AZURE */
 /* #undef WITH_RDPEUDP */
+/** If defined, the server supports UDP multitransport and freerdp/server/udp.h is installed.
+ *  This requires WITH_RDPEUDP, which only signified client support before version 3.34.0.
+ *  Use -DWITH_RDPEUDP_SERVER=OFF to exclude it.
+ *
+ *  \since version 3.34.0
+ */
+/* #undef WITH_RDPEUDP_SERVER */
 
 /* #undef WITH_FFMPEG_HWACCEL */
 
