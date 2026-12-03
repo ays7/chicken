@@ -56,6 +56,10 @@ typedef NS_ENUM(NSInteger, FullScreenControlBarEdge) {
 - (void)setFullScreenControlBarEdge:(FullScreenControlBarEdge)edge;
 - (double)fullScreenControlBarNormalizedX;
 - (void)setFullScreenControlBarNormalizedX:(double)normalizedX;
+- (FullScreenControlBarEdge)fullScreenControlBarEdgeForScreenKey:(nullable NSString *)screenKey;
+- (void)setFullScreenControlBarEdge:(FullScreenControlBarEdge)edge forScreenKey:(nullable NSString *)screenKey;
+- (double)fullScreenControlBarNormalizedPositionForScreenKey:(nullable NSString *)screenKey;
+- (void)setFullScreenControlBarNormalizedPosition:(double)normalizedPos forScreenKey:(nullable NSString *)screenKey;
 
 	// Preferences Window
 - (void)showWindow;

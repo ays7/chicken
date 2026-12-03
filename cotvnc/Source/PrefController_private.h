@@ -24,6 +24,7 @@ extern NSString *kPrefs_FullScreenBarAutoCollapse_Key;
 extern NSString *kPrefs_FullScreenBarBottomEdge_Key;
 extern NSString *kPrefs_FullScreenBarEdge_Key;
 extern NSString *kPrefs_FullScreenBarNormalizedX_Key;
+extern NSString *kPrefs_FullScreenBarPerScreenLayout_Key;
 
 
 @interface PrefController (Private)

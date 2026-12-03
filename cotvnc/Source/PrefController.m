@@ -266,6 +266,73 @@ NSString * const cotvncFullScreenBarPrefsDidChangeNotification = @"cotvncFullScr
 	[[NSUserDefaults standardUserDefaults] setDouble:clamped forKey:kPrefs_FullScreenBarNormalizedX_Key];
 }
 
+- (FullScreenControlBarEdge)fullScreenControlBarEdgeForScreenKey:(NSString *)screenKey
+{
+	if (screenKey && [screenKey length] > 0) {
+		NSDictionary *allLayouts = [[NSUserDefaults standardUserDefaults] dictionaryForKey:kPrefs_FullScreenBarPerScreenLayout_Key];
+		NSDictionary *entry = [allLayouts objectForKey:screenKey];
+		if ([entry isKindOfClass:[NSDictionary class]] && [entry objectForKey:@"edge"] != nil) {
+			NSInteger raw = [[entry objectForKey:@"edge"] integerValue];
+			if (raw >= FullScreenControlBarEdgeTop && raw <= FullScreenControlBarEdgeRight) {
+				return (FullScreenControlBarEdge)raw;
+			}
+		}
+	}
+	return [self fullScreenControlBarEdge];
+}
+
+- (void)setFullScreenControlBarEdge:(FullScreenControlBarEdge)edge forScreenKey:(NSString *)screenKey
+{
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	if (screenKey && [screenKey length] > 0) {
+		NSDictionary *existingAll = [defaults dictionaryForKey:kPrefs_FullScreenBarPerScreenLayout_Key];
+		NSMutableDictionary *allLayouts = existingAll ? [existingAll mutableCopy] : [NSMutableDictionary dictionary];
+		NSDictionary *existingEntry = [allLayouts objectForKey:screenKey];
+		NSMutableDictionary *entry = [existingEntry isKindOfClass:[NSDictionary class]] ? [existingEntry mutableCopy] : [NSMutableDictionary dictionary];
+		[entry setObject:@(edge) forKey:@"edge"];
+		[allLayouts setObject:entry forKey:screenKey];
+		[defaults setObject:allLayouts forKey:kPrefs_FullScreenBarPerScreenLayout_Key];
+	}
+	[defaults setInteger:edge forKey:kPrefs_FullScreenBarEdge_Key];
+	[defaults setBool:(edge == FullScreenControlBarEdgeBottom) forKey:kPrefs_FullScreenBarBottomEdge_Key];
+	[[NSNotificationCenter defaultCenter] postNotificationName:cotvncFullScreenBarPrefsDidChangeNotification
+	                                                    object:self
+	                                                  userInfo:(screenKey ? @{ @"screenKey": screenKey } : nil)];
+}
+
+- (double)fullScreenControlBarNormalizedPositionForScreenKey:(NSString *)screenKey
+{
+	if (screenKey && [screenKey length] > 0) {
+		NSDictionary *allLayouts = [[NSUserDefaults standardUserDefaults] dictionaryForKey:kPrefs_FullScreenBarPerScreenLayout_Key];
+		NSDictionary *entry = [allLayouts objectForKey:screenKey];
+		if ([entry isKindOfClass:[NSDictionary class]] && [entry objectForKey:@"pos"] != nil) {
+			double val = [[entry objectForKey:@"pos"] doubleValue];
+			if (val < 0.0) val = 0.0;
+			if (val > 1.0) val = 1.0;
+			return val;
+		}
+	}
+	return [self fullScreenControlBarNormalizedX];
+}
+
+- (void)setFullScreenControlBarNormalizedPosition:(double)normalizedPos forScreenKey:(NSString *)screenKey
+{
+	double clamped = normalizedPos;
+	if (clamped < 0.0) clamped = 0.0;
+	if (clamped > 1.0) clamped = 1.0;
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	if (screenKey && [screenKey length] > 0) {
+		NSDictionary *existingAll = [defaults dictionaryForKey:kPrefs_FullScreenBarPerScreenLayout_Key];
+		NSMutableDictionary *allLayouts = existingAll ? [existingAll mutableCopy] : [NSMutableDictionary dictionary];
+		NSDictionary *existingEntry = [allLayouts objectForKey:screenKey];
+		NSMutableDictionary *entry = [existingEntry isKindOfClass:[NSDictionary class]] ? [existingEntry mutableCopy] : [NSMutableDictionary dictionary];
+		[entry setObject:@(clamped) forKey:@"pos"];
+		[allLayouts setObject:entry forKey:screenKey];
+		[defaults setObject:allLayouts forKey:kPrefs_FullScreenBarPerScreenLayout_Key];
+	}
+	[defaults setDouble:clamped forKey:kPrefs_FullScreenBarNormalizedX_Key];
+}
+
 
 #pragma mark -
 #pragma mark Preferences Window

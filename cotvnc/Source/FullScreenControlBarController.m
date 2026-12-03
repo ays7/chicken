@@ -130,6 +130,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 @interface FullScreenControlBarController ()
 {
     __weak Session *_session;
+    __weak NSWindow *_targetWindow;
     FullScreenBarPanel *_panel;
     FullScreenBarInteractiveView *_hudView;
 
@@ -587,9 +588,15 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 
 - (instancetype)initWithSession:(Session *)session
 {
+    return [self initWithSession:session targetWindow:nil];
+}
+
+- (instancetype)initWithSession:(Session *)session targetWindow:(NSWindow *)targetWindow
+{
     self = [super init];
     if (self) {
         _session = session;
+        _targetWindow = targetWindow;
         _isCollapsed = NO;
 
         NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
@@ -598,6 +605,8 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
         [nc addObserver:self selector:@selector(handlePrefsChanged:) name:cotvncFullScreenBarPrefsDidChangeNotification object:nil];
         [nc addObserver:self selector:@selector(handleScreenParamsChanged:) name:NSApplicationDidChangeScreenParametersNotification object:nil];
         [nc addObserver:self selector:@selector(handleWindowChangedKey:) name:NSWindowDidBecomeKeyNotification object:nil];
+        [nc addObserver:self selector:@selector(handleAppActivationChanged:) name:NSApplicationDidBecomeActiveNotification object:nil];
+        [nc addObserver:self selector:@selector(handleAppActivationChanged:) name:NSApplicationDidResignActiveNotification object:nil];
     }
     return self;
 }
@@ -607,6 +616,46 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     [self invalidateAutoCollapseTimer];
     [self tearDownPanel];
+}
+
+#pragma mark - Visibility Helpers
+
+- (BOOL)isCompanionBar
+{
+    NSWindow *primaryWin = [_session window];
+    return (_targetWindow != nil && _targetWindow != primaryWin);
+}
+
+- (NSString *)screenStorageKeyForScreen:(NSScreen *)screen
+{
+    if (!screen) {
+        return @"default";
+    }
+    NSNumber *screenNumber = screen.deviceDescription[@"NSScreenNumber"];
+    if (screenNumber && [screenNumber unsignedIntValue] != 0) {
+        return [NSString stringWithFormat:@"display_%u", [screenNumber unsignedIntValue]];
+    }
+    NSString *name = screen.localizedName ?: @"screen";
+    NSSize sz = screen.frame.size;
+    return [NSString stringWithFormat:@"%@_%dx%d", name, (int)sz.width, (int)sz.height];
+}
+
+- (BOOL)shouldBeVisibleOnScreen
+{
+    if (![[PrefController sharedController] showFullScreenControlBar]) {
+        return NO;
+    }
+    Session *sess = _session;
+    NSWindow *primaryWin = [sess window];
+    if (!sess || !primaryWin || (([primaryWin styleMask] & NSWindowStyleMaskFullScreen) == 0)) {
+        return NO;
+    }
+    BOOL primaryVisible = (([primaryWin occlusionState] & NSWindowOcclusionStateVisible) != 0) || [primaryWin isKeyWindow];
+    if ([self isCompanionBar]) {
+        NSWindow *compWin = _targetWindow;
+        return [NSApp isActive] && [sess isInMultiMonitorFullScreen] && compWin != nil && [compWin isVisible] && primaryVisible;
+    }
+    return primaryVisible;
 }
 
 #pragma mark - Public Lifecycle
@@ -632,10 +681,12 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     [self applyLayoutFrameAnimated:NO];
 
     _panel.level = NSMainMenuWindowLevel + 2;
-    if ([parentWin isKeyWindow] || [parentWin isVisible]) {
+    if ([self shouldBeVisibleOnScreen]) {
         [_panel orderFrontRegardless];
+        [self restartAutoCollapseTimerIfNeeded];
+    } else {
+        [_panel orderOut:nil];
     }
-    [self restartAutoCollapseTimerIfNeeded];
 
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -643,36 +694,44 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
         if (!strongSelf || !strongSelf->_isAttached || !strongSelf->_panel) {
             return;
         }
-        NSWindow *win = [strongSelf->_session window];
-        if (win && (([win styleMask] & NSWindowStyleMaskFullScreen) != 0) &&
-            ([win isKeyWindow] || [win isVisible])) {
+        if ([strongSelf shouldBeVisibleOnScreen]) {
             strongSelf->_panel.level = NSMainMenuWindowLevel + 2;
             [strongSelf applyLayoutFrameAnimated:NO];
             [strongSelf->_panel orderFrontRegardless];
+            [strongSelf restartAutoCollapseTimerIfNeeded];
+        } else {
+            [strongSelf->_panel orderOut:nil];
         }
     });
 }
 
-- (void)showIfFullScreenActive
+- (void)syncVisibility
 {
     if (![[PrefController sharedController] showFullScreenControlBar]) {
         [self detachFromWindow];
         return;
     }
+
     Session *sess = _session;
-    NSWindow *win = [sess window];
-    if (!win || (([win styleMask] & NSWindowStyleMaskFullScreen) == 0)) {
+    NSWindow *primaryWin = [sess window];
+    if (!primaryWin || (([primaryWin styleMask] & NSWindowStyleMaskFullScreen) == 0)) {
+        [self detachFromWindow];
         return;
     }
-    if (!_isAttached) {
-        [self attachToFullScreenWindow];
-        return;
+
+    if ([self shouldBeVisibleOnScreen]) {
+        if (!_isAttached) {
+            [self attachToFullScreenWindow];
+            return;
+        }
+        [self reloadItems];
+        _panel.level = NSMainMenuWindowLevel + 2;
+        [self applyLayoutFrameAnimated:NO];
+        [_panel orderFrontRegardless];
+        [self restartAutoCollapseTimerIfNeeded];
+    } else if (_isAttached) {
+        [self hideTemporarily];
     }
-    [self reloadItems];
-    _panel.level = NSMainMenuWindowLevel + 2;
-    [self applyLayoutFrameAnimated:NO];
-    [_panel orderFrontRegardless];
-    [self restartAutoCollapseTimerIfNeeded];
 }
 
 - (void)hideTemporarily
@@ -726,7 +785,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     _panel.opaque = NO;
     _panel.backgroundColor = [NSColor clearColor];
     _panel.hasShadow = YES;
-    _panel.hidesOnDeactivate = YES;
+    _panel.hidesOnDeactivate = [self isCompanionBar];
     _panel.level = NSMainMenuWindowLevel + 2;
     _panel.collectionBehavior = NSWindowCollectionBehaviorFullScreenAuxiliary |
                                 NSWindowCollectionBehaviorCanJoinAllSpaces |
@@ -814,6 +873,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
         if (!strongSelf) return;
         NSWindow *win = [strongSelf->_session window];
         if (win) {
+            [NSApp activateIgnoringOtherApps:YES];
             [win toggleFullScreen:nil];
         }
     };
@@ -872,7 +932,8 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 
 - (FullScreenControlBarEdge)currentEdge
 {
-    return [[PrefController sharedController] fullScreenControlBarEdge];
+    NSString *screenKey = [self screenStorageKeyForScreen:[self targetScreen]];
+    return [[PrefController sharedController] fullScreenControlBarEdgeForScreenKey:screenKey];
 }
 
 - (BOOL)isVerticalEdge
@@ -1074,6 +1135,10 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 
 - (NSScreen *)targetScreen
 {
+    NSWindow *targetWin = _targetWindow;
+    if (targetWin && [targetWin screen]) {
+        return [targetWin screen];
+    }
     NSWindow *parentWin = [_session window];
     if (parentWin && [parentWin screen]) {
         return [parentWin screen];
@@ -1173,8 +1238,9 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 {
     NSRect sf = screen ? screen.frame : NSMakeRect(0, 0, 1440, 900);
     PrefController *prefs = [PrefController sharedController];
-    double normPos = [prefs fullScreenControlBarNormalizedX];
-    FullScreenControlBarEdge edge = [prefs fullScreenControlBarEdge];
+    NSString *screenKey = [self screenStorageKeyForScreen:screen];
+    double normPos = [prefs fullScreenControlBarNormalizedPositionForScreenKey:screenKey];
+    FullScreenControlBarEdge edge = [prefs fullScreenControlBarEdgeForScreenKey:screenKey];
 
     CGFloat topInset = 0.0;
     CGFloat bottomInset = 0.0;
@@ -1439,9 +1505,10 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     }
 
     PrefController *prefs = [PrefController sharedController];
+    NSString *screenKey = [self screenStorageKeyForScreen:screen];
     _suppressPrefsNotification = YES;
-    [prefs setFullScreenControlBarNormalizedX:normPos];
-    [prefs setFullScreenControlBarEdge:chosenEdge];
+    [prefs setFullScreenControlBarNormalizedPosition:normPos forScreenKey:screenKey];
+    [prefs setFullScreenControlBarEdge:chosenEdge forScreenKey:screenKey];
     _suppressPrefsNotification = NO;
 
     FullScreenBarActionButton *currentBtn = [self rebuildStripItems];
@@ -1472,40 +1539,47 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     if (_suppressPrefsNotification) {
         return;
     }
-    Session *sess = _session;
-    NSWindow *win = [sess window];
-    BOOL inFullScreen = win && (([win styleMask] & NSWindowStyleMaskFullScreen) != 0);
-    BOOL shouldShow = [[PrefController sharedController] showFullScreenControlBar];
 
-    if (!shouldShow) {
+    NSString *changedScreenKey = notification.userInfo[@"screenKey"];
+    if (changedScreenKey && [changedScreenKey length] > 0) {
+        NSString *myScreenKey = [self screenStorageKeyForScreen:[self targetScreen]];
+        if (![changedScreenKey isEqualToString:myScreenKey]) {
+            return;
+        }
+    }
+
+    BOOL shouldShowPref = [[PrefController sharedController] showFullScreenControlBar];
+    if (!shouldShowPref) {
         [self detachFromWindow];
         return;
     }
 
-    if (inFullScreen && !_isAttached) {
-        if ([win isKeyWindow]) {
+    BOOL shouldBeVisible = [self shouldBeVisibleOnScreen];
+    if (!_isAttached) {
+        if (shouldBeVisible) {
             [self attachToFullScreenWindow];
         }
         return;
     }
 
-    if (_isAttached) {
-        [self rebuildStripItems];
-        [self syncUtilityButtonStates];
-        if ([win isKeyWindow]) {
-            [self applyLayoutFrameAnimated:YES];
-            _panel.level = NSMainMenuWindowLevel + 2;
-            [_panel orderFrontRegardless];
+    [self rebuildStripItems];
+    [self syncUtilityButtonStates];
+    if (shouldBeVisible) {
+        [self applyLayoutFrameAnimated:YES];
+        _panel.level = NSMainMenuWindowLevel + 2;
+        [_panel orderFrontRegardless];
+    } else {
+        [self hideTemporarily];
+    }
+
+    if ([[PrefController sharedController] autoCollapseFullScreenControlBar]) {
+        if (shouldBeVisible) {
+            [self restartAutoCollapseTimerIfNeeded];
         }
-        if ([[PrefController sharedController] autoCollapseFullScreenControlBar]) {
-            if ([win isKeyWindow]) {
-                [self restartAutoCollapseTimerIfNeeded];
-            }
-        } else {
-            [self invalidateAutoCollapseTimer];
-            if (_isCollapsed) {
-                [self toggleCollapsed:NO animated:[win isKeyWindow]];
-            }
+    } else {
+        [self invalidateAutoCollapseTimer];
+        if (_isCollapsed) {
+            [self toggleCollapsed:NO animated:shouldBeVisible];
         }
     }
 }
@@ -1525,6 +1599,11 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
             [self reloadItems];
         }
     });
+}
+
+- (void)handleAppActivationChanged:(NSNotification *)notification
+{
+    [self syncVisibility];
 }
 
 @end

@@ -12,11 +12,11 @@ NS_ASSUME_NONNULL_BEGIN
 @interface FullScreenControlBarController : NSObject
 
 - (instancetype)initWithSession:(Session *)session;
+- (instancetype)initWithSession:(Session *)session targetWindow:(nullable NSWindow *)targetWindow;
 
 - (void)attachToFullScreenWindow;
 - (void)detachFromWindow;
-- (void)showIfFullScreenActive;
-- (void)hideTemporarily;
+- (void)syncVisibility;
 - (void)repositionIfNeeded;
 - (void)reloadItems;
 

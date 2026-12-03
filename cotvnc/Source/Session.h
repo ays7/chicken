@@ -86,6 +86,7 @@ ConnectionWaiterDelegate>
     NSArray                         *_nibTopLevelObjects;
     NSMutableArray                  *_companionWindows;
     FullScreenControlBarController  *_fullScreenBarController;
+    NSMutableArray<FullScreenControlBarController *> *_companionFullScreenBarControllers;
 }
 
 - (id)initWithConnection:(id<RemoteConnection>)conn;

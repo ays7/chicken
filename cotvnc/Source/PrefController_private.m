@@ -25,6 +25,7 @@ NSString *kPrefs_FullScreenBarAutoCollapse_Key = @"FullScreenControlBarAutoColla
 NSString *kPrefs_FullScreenBarBottomEdge_Key = @"FullScreenControlBarBottomEdge";
 NSString *kPrefs_FullScreenBarEdge_Key = @"FullScreenControlBarEdge";
 NSString *kPrefs_FullScreenBarNormalizedX_Key = @"FullScreenControlBarNormalizedX";
+NSString *kPrefs_FullScreenBarPerScreenLayout_Key = @"FullScreenControlBarPerScreenLayout";
 
 
 // Note: Preference Keys that start with "Listener"
