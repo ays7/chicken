@@ -376,17 +376,26 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     }
 
     if (self.iconImage && (!self.titleText || [self.titleText length] == 0)) {
+        NSImage *srcImage = self.iconImage;
+        NSSize srcSize = srcImage.size;
         NSSize imgSize = NSMakeSize(15.0, 15.0);
+        if (srcSize.width > 0.0 && srcSize.height > 0.0) {
+            CGFloat maxDim = 16.0;
+            CGFloat scale = MIN(maxDim / srcSize.width, maxDim / srcSize.height);
+            imgSize = NSMakeSize(MAX(1.0, floor(srcSize.width * scale)),
+                                 MAX(1.0, floor(srcSize.height * scale)));
+        }
         NSRect imgRect = NSMakeRect(floor((NSWidth(bounds) - imgSize.width) * 0.5),
                                     floor((NSHeight(bounds) - imgSize.height) * 0.5),
                                     imgSize.width,
                                     imgSize.height);
-        NSImage *tinted = [self.iconImage copy];
-        [tinted setTemplate:YES];
-        NSGraphicsContext *ctx = [NSGraphicsContext currentContext];
-        [ctx saveGraphicsState];
-        [tinted drawInRect:imgRect fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:0.95];
-        [ctx restoreGraphicsState];
+        NSImage *whiteIcon = [NSImage imageWithSize:imgSize flipped:NO drawingHandler:^BOOL(NSRect dstRect) {
+            [srcImage drawInRect:dstRect fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
+            [[NSColor colorWithWhite:1.0 alpha:0.95] setFill];
+            NSRectFillUsingOperation(dstRect, NSCompositingOperationSourceIn);
+            return YES;
+        }];
+        [whiteIcon drawInRect:imgRect fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
         return;
     }
 
