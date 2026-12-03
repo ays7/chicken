@@ -30,6 +30,7 @@
 #import "RFBView.h"
 #import "SshWaiter.h"
 #import "TouchBarController.h"
+#import "FullScreenControlBarController.h"
 #define XK_MISCELLANY
 #include "keysymdef.h"
 
@@ -139,6 +140,8 @@ enum {
 
 - (void)dealloc
 {
+    [_fullScreenBarController detachFromWindow];
+    _fullScreenBarController = nil;
     [self hideCompanionWindows];
     _companionWindows = nil;
     [rfbView setDelegate:nil];
@@ -197,6 +200,19 @@ enum {
         }
     }
     return nil;
+}
+
+- (NSString *)switcherDisplayTitle
+{
+    NSString *sName = [self serverProfileName];
+    NSString *untitled = NSLocalizedString(@"RFBUntitledServerName", nil);
+    if (sName && [sName length] > 0 && (!untitled || ![sName isEqualToString:untitled])) {
+        return sName;
+    }
+    if (titleString && [titleString length] > 0) {
+        return titleString;
+    }
+    return [self displayHostForMessages];
 }
 
 - (NSString *)displayHostForMessages
@@ -276,6 +292,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 
 - (void)connectionProblem
 {
+    [_fullScreenBarController detachFromWindow];
     [self hideCompanionWindows];
     [rfbView setDelegate:nil];
     [rfbView setFrameBuffer:nil];
@@ -285,6 +302,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 
 - (void)endSession
 {
+    [_fullScreenBarController detachFromWindow];
     [self hideCompanionWindows];
     [sshTunnel close];
     sshTunnel = nil;
@@ -1281,6 +1299,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     [[RFBConnectionManager sharedManager] setDisplayNameTranslation:titleString forName:realDisplayName forHost:host];
     [window setTitle:titleString];
     [newTitlePanel orderOut:self];
+    [[NSNotificationCenter defaultCenter] postNotificationName:cotvncTouchBarNeedsUpdateNotification object:nil];
 }
 
 - (void)setDisplayName:(NSString*)aName
@@ -1288,6 +1307,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     realDisplayName = aName;
     titleString = [[RFBConnectionManager sharedManager] translateDisplayName:realDisplayName forHost:host];
     [window setTitle:titleString];
+    [[NSNotificationCenter defaultCenter] postNotificationName:cotvncTouchBarNeedsUpdateNotification object:nil];
 }
 
 - (void)frameBufferUpdateComplete
@@ -1585,6 +1605,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 
 - (void)windowWillClose:(NSNotification *)aNotification
 {
+    [_fullScreenBarController detachFromWindow];
     [self saveCurrentWindowFrame];
     [self hideCompanionWindows];
     // dealloc closes the window, so we have to null it out here
@@ -1625,6 +1646,9 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 
 - (void)windowDidResize:(NSNotification *)aNotification
 {
+    if (window && (([window styleMask] & NSWindowStyleMaskFullScreen) != 0)) {
+        [_fullScreenBarController repositionIfNeeded];
+    }
     if ([connection serverSupportsSetDesktopSize] && ![self viewOnly]) {
         if (_suppressSetDesktopSizeOnWindowResize) {
             return;
@@ -1676,11 +1700,19 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     _enteringInitialFullscreen = NO;
     if ([self useAllScreensActive]) {
         [self showCompanionWindows];
+        if (!_fullScreenBarController) {
+            _fullScreenBarController = [[FullScreenControlBarController alloc] initWithSession:self];
+        }
+        [_fullScreenBarController attachToFullScreenWindow];
         if ([connection serverSupportsSetDesktopSize] && ![self viewOnly]) {
             [connection writeSetDesktopSize:[self multiMonitorBoundingBoxSize]];
         }
         return;
     }
+    if (!_fullScreenBarController) {
+        _fullScreenBarController = [[FullScreenControlBarController alloc] initWithSession:self];
+    }
+    [_fullScreenBarController attachToFullScreenWindow];
     if ([connection serverSupportsSetDesktopSize] && ![self viewOnly] && window) {
         NSSize winSize = [[window contentView] frame].size;
         uint32_t winW = ((uint32_t)winSize.width) & ~1;
@@ -1691,9 +1723,15 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     }
 }
 
+- (void)windowWillExitFullScreen:(NSNotification *)aNotification
+{
+    [_fullScreenBarController detachFromWindow];
+}
+
 - (void)windowDidExitFullScreen:(NSNotification *)aNotification
 {
     _enteringInitialFullscreen = NO;
+    [_fullScreenBarController detachFromWindow];
     [self hideCompanionWindows];
     if ([connection serverSupportsSetDesktopSize] && ![self viewOnly] && window) {
         NSSize winSize = [[window contentView] frame].size;
@@ -1708,6 +1746,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 - (void)windowDidFailToEnterFullScreen:(NSWindow *)aWindow
 {
     _enteringInitialFullscreen = NO;
+    [_fullScreenBarController detachFromWindow];
     [self hideCompanionWindows];
 }
 
@@ -1718,6 +1757,9 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     // and causing it to hit a wall when dragged across monitors.
     // Instead, save the current frame for the new screen.
     [self saveCurrentWindowFrame];
+    if (window && (([window styleMask] & NSWindowStyleMaskFullScreen) != 0)) {
+        [_fullScreenBarController repositionIfNeeded];
+    }
 }
 
 - (void)windowDidChangeBackingProperties:(NSNotification *)aNotification
@@ -1766,15 +1808,24 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
             }
         }
     }
+
+    if (window && (([window styleMask] & NSWindowStyleMaskFullScreen) != 0) && !_enteringInitialFullscreen) {
+        if (!_fullScreenBarController) {
+            _fullScreenBarController = [[FullScreenControlBarController alloc] initWithSession:self];
+        }
+        [_fullScreenBarController showIfFullScreenActive];
+    }
 }
 
 - (void)windowDidResignKey:(NSNotification *)aNotification
 {
-    if ([self isInMultiMonitorFullScreen] && [NSApp isActive]) {
+    if ([self isInMultiMonitorFullScreen] && [NSApp isActive] && [_companionWindows containsObject:[NSApp keyWindow]]) {
         // App is still frontmost (e.g. user focused a companion window in this session).
-        // Maintain high frame rate and do not dim tint.
+        // Maintain high frame rate, keep HUD visible, and do not dim tint.
         return;
     }
+
+    [_fullScreenBarController hideTemporarily];
 
 	[connection removeMouseMovedTrackingRect];
 	

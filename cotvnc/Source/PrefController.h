@@ -9,12 +9,15 @@
 #import <Cocoa/Cocoa.h>
 #import "rfbproto.h"
 
+extern NSString * const cotvncFullScreenBarPrefsDidChangeNotification;
 
 @interface PrefController : NSObject {
 	IBOutlet NSWindow *mWindow;
 
 	IBOutlet NSSlider *mFrontInverseCPUSlider;
 	IBOutlet NSSlider *mOtherInverseCPUSlider;
+	IBOutlet NSButton *mShowFullScreenBarCheckbox;
+	IBOutlet NSButton *mAutoCollapseFullScreenBarCheckbox;
 	NSArray *mTopLevelObjects;
 }
 
@@ -36,6 +39,14 @@
 - (void)setProfileDict: (NSDictionary *)dict;
 - (BOOL)autoReconnect;
 - (NSTimeInterval)intervalBeforeReconnect;
+- (BOOL)showFullScreenControlBar;
+- (void)setShowFullScreenControlBar:(BOOL)show;
+- (BOOL)autoCollapseFullScreenControlBar;
+- (void)setAutoCollapseFullScreenControlBar:(BOOL)autoCollapse;
+- (BOOL)fullScreenControlBarOnBottomEdge;
+- (void)setFullScreenControlBarOnBottomEdge:(BOOL)bottomEdge;
+- (double)fullScreenControlBarNormalizedX;
+- (void)setFullScreenControlBarNormalizedX:(double)normalizedX;
 
 	// Preferences Window
 - (void)showWindow;
@@ -43,5 +54,7 @@
 	// Action Methods
 - (IBAction)frontInverseCPUSliderChanged: (NSSlider *)sender;
 - (IBAction)otherInverseCPUSliderChanged: (NSSlider *)sender;
+- (IBAction)showFullScreenBarChanged:(NSButton *)sender;
+- (IBAction)autoCollapseFullScreenBarChanged:(NSButton *)sender;
 
 @end

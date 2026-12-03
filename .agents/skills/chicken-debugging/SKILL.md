@@ -32,6 +32,9 @@ cd cotvnc && xcodebuild -project ChickenFork.xcodeproj \
 The resulting unstripped `.app` bundle is located at:
 `cotvnc/DerivedData/Build/Products/Development/Chicken Fork.app`
 
+> [!TIP]
+> **Sandboxed Compile/XIB Verification (No Keychain Access)**: When verifying compilation, XIBs, and `.xcstrings` inside a sandbox without login keychain access, pass `-derivedDataPath /tmp/ChickenDerivedData CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO` to `xcodebuild`.
+
 ### Step 2: Launch Under LLDB for User Reproduction (Option 1)
 Run LLDB in batch mode via a background command (`BypassSandbox: true`):
 ```bash

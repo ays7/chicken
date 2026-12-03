@@ -19,6 +19,10 @@ extern NSString *kPrefs_HostInfo_Key;
 extern NSString *kPrefs_Version_Key;
 extern NSString *kPrefs_AutoReconnect_Key;
 extern NSString *kPrefs_IntervalBeforeReconnect_Key;
+extern NSString *kPrefs_ShowFullScreenControlBar_Key;
+extern NSString *kPrefs_FullScreenBarAutoCollapse_Key;
+extern NSString *kPrefs_FullScreenBarBottomEdge_Key;
+extern NSString *kPrefs_FullScreenBarNormalizedX_Key;
 
 
 @interface PrefController (Private)

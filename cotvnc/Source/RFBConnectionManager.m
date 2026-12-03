@@ -752,12 +752,23 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
     return [[TouchBarController sharedController] makeTouchBar];
 }
 
+- (void)activateSession:(Session *)session
+{
+    if (!session || ![session isConnected]) {
+        return;
+    }
+    NSWindow *targetWindow = [session window];
+    if (targetWindow) {
+        [targetWindow makeKeyAndOrderFront:nil];
+        [NSApp activateIgnoringOtherApps:YES];
+    }
+}
+
 - (void)connectToSavedServerByName:(NSString *)serverName
 {
     Session *activeSession = [[TouchBarController sharedController] activeSessionForServerName:serverName];
     if (activeSession && [activeSession window]) {
-        [[activeSession window] makeKeyAndOrderFront:nil];
-        [NSApp activateIgnoringOtherApps:YES];
+        [self activateSession:activeSession];
         return;
     }
     

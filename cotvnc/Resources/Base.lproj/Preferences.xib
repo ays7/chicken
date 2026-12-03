@@ -8,8 +8,10 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="PrefController">
             <connections>
+                <outlet property="mAutoCollapseFullScreenBarCheckbox" destination="fsb-chk-collapse" id="fsb-out-collapse"/>
                 <outlet property="mFrontInverseCPUSlider" destination="100" id="111"/>
                 <outlet property="mOtherInverseCPUSlider" destination="78" id="112"/>
+                <outlet property="mShowFullScreenBarCheckbox" destination="fsb-chk-show" id="fsb-out-show"/>
                 <outlet property="mWindow" destination="75" id="122"/>
             </connections>
         </customObject>
@@ -222,6 +224,48 @@ Connections</string>
                                             <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="left" title="Enter a space to clear a key equivalent" id="142">
                                                 <font key="font" metaFont="label"/>
                                                 <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                    </subviews>
+                                </view>
+                            </tabViewItem>
+                            <tabViewItem label="Full Screen" identifier="fullscreen" id="fsb-tab-1">
+                                <view key="view" id="fsb-view-1">
+                                    <rect key="frame" x="10" y="33" width="490" height="238"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <subviews>
+                                        <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fsb-chk-show">
+                                            <rect key="frame" x="22" y="192" width="446" height="18"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                            <buttonCell key="cell" type="check" title="Show session switcher bar in full-screen mode" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="fsb-cell-show">
+                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="showFullScreenBarChanged:" target="-2" id="fsb-act-show"/>
+                                            </connections>
+                                        </button>
+                                        <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fsb-chk-collapse">
+                                            <rect key="frame" x="42" y="164" width="426" height="18"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                            <buttonCell key="cell" type="check" title="Automatically collapse bar when idle" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="fsb-cell-collapse">
+                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="autoCollapseFullScreenBarChanged:" target="-2" id="fsb-act-collapse"/>
+                                            </connections>
+                                        </button>
+                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="442" translatesAutoresizingMaskIntoConstraints="NO" id="fsb-desc-1">
+                                            <rect key="frame" x="22" y="72" width="446" height="72"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                            <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="left" id="fsb-cell-desc">
+                                                <font key="font" metaFont="label"/>
+                                                <string key="title">Displays a touch-friendly floating bar in full-screen sessions to switch between active connections, launch saved servers, open the Connections window, or exit full-screen mode.
+
+Drag the bar to reposition it along the top or bottom edge, or toggle it anytime from the Window menu.</string>
+                                                <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
                                                 <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                             </textFieldCell>
                                         </textField>

@@ -155,11 +155,22 @@
     NSLog(@"[Chicken Fork] Diagnostic logging level set to %@", levelName);
 }
 
+- (IBAction)toggleFullScreenControlBar:(id)sender
+{
+    PrefController *prefs = [PrefController sharedController];
+    [prefs setShowFullScreenControlBar:![prefs showFullScreenControlBar]];
+}
+
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem
 {
     if ([menuItem action] == @selector(setDiagnosticLogLevel:)) {
         DiagnosticLogLevel currentLevel = GetDiagnosticLogLevel();
         [menuItem setState:([menuItem tag] == currentLevel) ? NSControlStateValueOn : NSControlStateValueOff];
+        return YES;
+    }
+    if ([menuItem action] == @selector(toggleFullScreenControlBar:)) {
+        BOOL enabled = [[PrefController sharedController] showFullScreenControlBar];
+        [menuItem setState:enabled ? NSControlStateValueOn : NSControlStateValueOff];
         return YES;
     }
     return YES;

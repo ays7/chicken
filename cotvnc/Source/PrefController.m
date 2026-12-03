@@ -20,6 +20,8 @@
 // --- Preferences Version --- //
 static int const kPrefsVersion = 0x00000002;
 
+NSString * const cotvncFullScreenBarPrefsDidChangeNotification = @"cotvncFullScreenBarPrefsDidChangeNotification";
+
 
 @implementation PrefController
 
@@ -38,6 +40,10 @@ static int const kPrefsVersion = 0x00000002;
 		[NSNumber numberWithFloat: 0.9],		kPrefs_OtherFrameBufferUpdateSeconds_Key, 
 		[NSNumber numberWithBool: YES],			kPrefs_AutoReconnect_Key, 
 		[NSNumber numberWithDouble: 30.0],		kPrefs_IntervalBeforeReconnect_Key, 
+		[NSNumber numberWithBool: YES],			kPrefs_ShowFullScreenControlBar_Key,
+		[NSNumber numberWithBool: YES],			kPrefs_FullScreenBarAutoCollapse_Key,
+		[NSNumber numberWithBool: NO],			kPrefs_FullScreenBarBottomEdge_Key,
+		[NSNumber numberWithDouble: 0.5],		kPrefs_FullScreenBarNormalizedX_Key,
 		nil,									nil];
 	
     Profile *defaultProfile = [[Profile alloc] init];
@@ -170,6 +176,72 @@ static int const kPrefsVersion = 0x00000002;
 - (NSTimeInterval)intervalBeforeReconnect
 {  return [[NSUserDefaults standardUserDefaults] floatForKey: kPrefs_IntervalBeforeReconnect_Key];  }
 
+- (void)_syncFullScreenBarCheckboxes
+{
+	if (!mWindow) {
+		return;
+	}
+	BOOL showBar = [self showFullScreenControlBar];
+	[mShowFullScreenBarCheckbox setState:showBar ? NSControlStateValueOn : NSControlStateValueOff];
+	[mAutoCollapseFullScreenBarCheckbox setState:[self autoCollapseFullScreenControlBar] ? NSControlStateValueOn : NSControlStateValueOff];
+	[mAutoCollapseFullScreenBarCheckbox setEnabled:showBar];
+}
+
+- (BOOL)showFullScreenControlBar
+{
+	return [[NSUserDefaults standardUserDefaults] boolForKey:kPrefs_ShowFullScreenControlBar_Key];
+}
+
+- (void)setShowFullScreenControlBar:(BOOL)show
+{
+	[[NSUserDefaults standardUserDefaults] setBool:show forKey:kPrefs_ShowFullScreenControlBar_Key];
+	[self _syncFullScreenBarCheckboxes];
+	[[NSNotificationCenter defaultCenter] postNotificationName:cotvncFullScreenBarPrefsDidChangeNotification object:self];
+}
+
+- (BOOL)autoCollapseFullScreenControlBar
+{
+	return [[NSUserDefaults standardUserDefaults] boolForKey:kPrefs_FullScreenBarAutoCollapse_Key];
+}
+
+- (void)setAutoCollapseFullScreenControlBar:(BOOL)autoCollapse
+{
+	[[NSUserDefaults standardUserDefaults] setBool:autoCollapse forKey:kPrefs_FullScreenBarAutoCollapse_Key];
+	[self _syncFullScreenBarCheckboxes];
+	[[NSNotificationCenter defaultCenter] postNotificationName:cotvncFullScreenBarPrefsDidChangeNotification object:self];
+}
+
+- (BOOL)fullScreenControlBarOnBottomEdge
+{
+	return [[NSUserDefaults standardUserDefaults] boolForKey:kPrefs_FullScreenBarBottomEdge_Key];
+}
+
+- (void)setFullScreenControlBarOnBottomEdge:(BOOL)bottomEdge
+{
+	[[NSUserDefaults standardUserDefaults] setBool:bottomEdge forKey:kPrefs_FullScreenBarBottomEdge_Key];
+	[[NSNotificationCenter defaultCenter] postNotificationName:cotvncFullScreenBarPrefsDidChangeNotification object:self];
+}
+
+- (double)fullScreenControlBarNormalizedX
+{
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	if ([defaults objectForKey:kPrefs_FullScreenBarNormalizedX_Key] == nil) {
+		return 0.5;
+	}
+	double val = [defaults doubleForKey:kPrefs_FullScreenBarNormalizedX_Key];
+	if (val < 0.0) val = 0.0;
+	if (val > 1.0) val = 1.0;
+	return val;
+}
+
+- (void)setFullScreenControlBarNormalizedX:(double)normalizedX
+{
+	double clamped = normalizedX;
+	if (clamped < 0.0) clamped = 0.0;
+	if (clamped > 1.0) clamped = 1.0;
+	[[NSUserDefaults standardUserDefaults] setDouble:clamped forKey:kPrefs_FullScreenBarNormalizedX_Key];
+}
+
 
 #pragma mark -
 #pragma mark Preferences Window
@@ -178,6 +250,7 @@ static int const kPrefsVersion = 0x00000002;
 - (void)showWindow
 {
 	[self _setupWindow];
+	[self _syncFullScreenBarCheckboxes];
 	[mWindow makeKeyAndOrderFront: nil];
 }
 
@@ -200,6 +273,16 @@ static int const kPrefsVersion = 0x00000002;
 	updateDelay = (float)[sender maxValue] - updateDelay;
 	[[NSUserDefaults standardUserDefaults] setFloat: updateDelay forKey: kPrefs_OtherFrameBufferUpdateSeconds_Key];
 	[[RFBConnectionManager sharedManager] setOtherWindowUpdateInterval: updateDelay];
+}
+
+- (IBAction)showFullScreenBarChanged:(NSButton *)sender
+{
+	[self setShowFullScreenControlBar:([sender state] == NSControlStateValueOn)];
+}
+
+- (IBAction)autoCollapseFullScreenBarChanged:(NSButton *)sender
+{
+	[self setAutoCollapseFullScreenControlBar:([sender state] == NSControlStateValueOn)];
 }
 
 @end

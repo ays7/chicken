@@ -229,6 +229,17 @@
         }
       }
     },
+    "CollapseSessionBar" : {
+      "comment" : "Collapse session bar",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse session bar"
+          }
+        }
+      }
+    },
     "Connect" : {
       "localizations" : {
         "en" : {
@@ -668,6 +679,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Редагувати профілі підключення..."
+          }
+        }
+      }
+    },
+    "ExitFullScreen" : {
+      "comment" : "Exit Full Screen",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Full Screen"
           }
         }
       }
@@ -1520,7 +1542,19 @@
         }
       }
     },
+    "OpenConnectionsWindow" : {
+      "comment" : "Open Connections window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Connections window"
+          }
+        }
+      }
+    },
     "PasteAnyways" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1549,6 +1583,7 @@
       }
     },
     "PasteConversionBody" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1577,6 +1612,7 @@
       }
     },
     "PasteConversionHeader" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1600,6 +1636,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clipboard incompatible with Latin-1"
+          }
+        }
+      }
+    },
+    "PinSessionBar" : {
+      "comment" : "Keep session bar expanded",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep session bar expanded"
           }
         }
       }

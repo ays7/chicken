@@ -20,6 +20,10 @@ NSString *kPrefs_HostInfo_Key = @"HostPreferences";
 NSString *kPrefs_Version_Key = @"Version";
 NSString *kPrefs_AutoReconnect_Key = @"AutoReconnect";
 NSString *kPrefs_IntervalBeforeReconnect_Key = @"IntervalBeforeReconnect";
+NSString *kPrefs_ShowFullScreenControlBar_Key = @"ShowFullScreenControlBar";
+NSString *kPrefs_FullScreenBarAutoCollapse_Key = @"FullScreenControlBarAutoCollapse";
+NSString *kPrefs_FullScreenBarBottomEdge_Key = @"FullScreenControlBarBottomEdge";
+NSString *kPrefs_FullScreenBarNormalizedX_Key = @"FullScreenControlBarNormalizedX";
 
 
 // Note: Preference Keys that start with "Listener"
@@ -134,6 +138,10 @@ NSString *kPrefs_IntervalBeforeReconnect_Key = @"IntervalBeforeReconnect";
     updateDelay = (float)[mOtherInverseCPUSlider maxValue] - updateDelay;
     [mOtherInverseCPUSlider setFloatValue: updateDelay];
 
+	BOOL showBar = [self showFullScreenControlBar];
+	[mShowFullScreenBarCheckbox setState:showBar ? NSControlStateValueOn : NSControlStateValueOff];
+	[mAutoCollapseFullScreenBarCheckbox setState:[self autoCollapseFullScreenControlBar] ? NSControlStateValueOn : NSControlStateValueOff];
+	[mAutoCollapseFullScreenBarCheckbox setEnabled:showBar];
 }
 
 @end

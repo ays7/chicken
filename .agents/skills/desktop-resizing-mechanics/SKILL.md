@@ -5,7 +5,8 @@ description: >-
   dynamic remote desktop resizing in Chicken Fork across RDP (MS-RDPEDISP)
   and VNC (ExtendedDesktopSize / SetDesktopSize). Use when implementing,
   refactoring, or troubleshooting window resizing, multi-monitor frame
-  restoration, display scaling, or remote resolution synchronization.
+  restoration, display scaling, full-screen floating HUD/overlays, or remote
+  resolution synchronization.
 ---
 
 # Remote Desktop Resizing Mechanics & Gotchas Guide
@@ -156,3 +157,16 @@ Dynamic desktop resizing operates in two distinct phases:
   - The primary display runs in a native macOS fullscreen Space; companion displays run borderless windows with `NSWindowCollectionBehaviorFullScreenAuxiliary | NSWindowCollectionBehaviorStationary` at `NSMainMenuWindowLevel + 1`.
   - Each `RFBView` maintains a `monitorOrigin` pointing to its monitor's buffer origin in the unified framebuffer (`imgX = -monOrigin.x; imgY = viewHeight + monOrigin.y - size.height;`).
   - Pointer event coordinates clamp to the active view and add `monitorOrigin` to deliver virtual desktop coordinates to `freerdp_input_send_mouse_event`.
+
+### Gotcha 8: Full-Screen Floating HUD / Overlay Panels Across Spaces (`FullScreenControlBarController`)
+* **Do NOT use `addChildWindow:ordered:` for full-screen overlays**:
+  - When launching a second full-screen session directly from an active full-screen Space, `addChildWindow:` can strand the child panel on the prior Space or reset its window level down to `NSNormalWindowLevel` (behind `RDPMultiMonitorWindow` at `NSMainMenuWindowLevel + 1`).
+  - **Pattern**: Use a standalone borderless non-activating `NSPanel` (`NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel`, overriding `canBecomeKeyWindow` and `canBecomeMainWindow` to return `NO`) with:
+    - `collectionBehavior = NSWindowCollectionBehaviorFullScreenAuxiliary | NSWindowCollectionBehaviorCanJoinAllSpaces | NSWindowCollectionBehaviorStationary | NSWindowCollectionBehaviorIgnoresCycle`
+    - `level = NSMainMenuWindowLevel + 2` (above primary full-screen views and `RDPMultiMonitorWindow`)
+    - Visibility driven by `Session`'s `windowDidEnterFullScreen:` (after `showCompanionWindows`), `windowDidBecomeKey:`, and `windowDidResignKey:` (keeping the HUD visible only if `[NSApp keyWindow]` is one of `_companionWindows`).
+* **Animated Panel Resize & Subview Collapse**:
+  - Never set a subview's frame to its target collapsed size *before* running `[[panel animator] setFrame:]` while `autoresizingMask` includes `NSViewWidthSizable | NSViewHeightSizable`—AppKit subtracts the window shrink delta from the subview, collapsing its width to `0`.
+  - Pin top-level HUD containers to the panel's `contentView` with Auto Layout constraints, call `[panel invalidateShadow]` after frame changes, and guard background drags behind a movement threshold (e.g. `5pt`) so stationary clicks do not trigger drag-snap animations.
+* **`NSScrollView` Horizontal Item Strips**:
+  - Avoid placing fixed-width Auto Layout children inside an `NSStackView` `documentView` with `translatesAutoresizingMaskIntoConstraints = YES` (causes `NSAutoresizingMaskLayoutConstraint` conflicts against the initial frame width). Use a plain frame-laid-out `NSView` container inside `NSScrollView`.

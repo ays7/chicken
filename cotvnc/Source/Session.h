@@ -23,6 +23,7 @@
 
 @protocol IServerData;
 
+@class FullScreenControlBarController;
 @class RFBView;
 @class SshTunnel;
 
@@ -84,6 +85,7 @@ ConnectionWaiterDelegate>
     ConnectionWaiter                *_reconnectWaiter;
     NSArray                         *_nibTopLevelObjects;
     NSMutableArray                  *_companionWindows;
+    FullScreenControlBarController  *_fullScreenBarController;
 }
 
 - (id)initWithConnection:(id<RemoteConnection>)conn;
@@ -100,6 +102,7 @@ ConnectionWaiterDelegate>
 - (NSString *)titleString;
 - (id<IServerData>)server;
 - (NSString *)serverProfileName;
+- (NSString *)switcherDisplayTitle;
 - (void)frameBufferUpdateComplete;
 - (void)resize:(NSSize)size;
 
@@ -129,6 +132,7 @@ ConnectionWaiterDelegate>
 - (void)windowDidMove:(NSNotification *)aNotification;
 - (void)windowDidChangeScreen:(NSNotification *)aNotification;
 - (void)windowDidEnterFullScreen:(NSNotification *)aNotification;
+- (void)windowWillExitFullScreen:(NSNotification *)aNotification;
 - (void)windowDidExitFullScreen:(NSNotification *)aNotification;
 - (void)windowDidFailToEnterFullScreen:(NSWindow *)window;
 

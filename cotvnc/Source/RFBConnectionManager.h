@@ -22,6 +22,7 @@
 @class Profile, ProfileManager;
 @class RFBConnection;
 @class ServerDataViewController;
+@class Session;
 @protocol IServerData;
 
 
@@ -94,6 +95,7 @@
 - (void)setLaunchedByURL:(bool)launchedByURL;
 
 - (NSArray *)sessions;
+- (void)activateSession:(Session *)session;
 - (void)connectToSavedServerByName:(NSString *)serverName;
 - (NSTouchBar *)makeTouchBar;
 

@@ -277,6 +277,13 @@
                                     <action selector="arrangeInFront:" target="-1" id="1337"/>
                                 </connections>
                             </menuItem>
+                            <menuItem isSeparatorItem="YES" id="fsb-menu-sep-1"/>
+                            <menuItem title="Full-Screen Session Bar" id="fsb-menu-toggle">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="toggleFullScreenControlBar:" target="1367" id="fsb-menu-act"/>
+                                </connections>
+                            </menuItem>
                         </items>
                     </menu>
                 </menuItem>

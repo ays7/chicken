@@ -151,12 +151,56 @@ static NSTouchBarItemIdentifier cotvncTouchBarServerScrubber = @"net.sourceforge
     return nil;
 }
 
+#pragma mark - Scrubber Entries
+
+- (NSArray<NSDictionary *> *)_scrubberEntries
+{
+    NSMutableArray<NSDictionary *> *entries = [NSMutableArray array];
+    NSArray<NSString *> *serverNames = [[ServerDataManager sharedInstance] sortedServerNames];
+    NSSet<NSString *> *savedSet = [NSSet setWithArray:serverNames ?: @[]];
+
+    for (NSString *serverName in serverNames) {
+        Session *activeSession = [self activeSessionForServerName:serverName];
+        if (activeSession) {
+            [entries addObject:@{
+                @"title": [NSString stringWithFormat:@"🟢 %@", serverName],
+                @"session": activeSession,
+                @"serverName": serverName
+            }];
+        } else {
+            [entries addObject:@{
+                @"title": [NSString stringWithFormat:@"⚡️ %@", serverName],
+                @"serverName": serverName
+            }];
+        }
+    }
+
+    for (Session *sess in [[RFBConnectionManager sharedManager] sessions]) {
+        if (![sess isConnected]) {
+            continue;
+        }
+        NSString *pName = [sess serverProfileName];
+        if (pName && [savedSet containsObject:pName]) {
+            continue;
+        }
+        NSString *label = [sess switcherDisplayTitle];
+        if (!label || [label length] == 0) {
+            label = @"Session";
+        }
+        [entries addObject:@{
+            @"title": [NSString stringWithFormat:@"🟢 %@", label],
+            @"session": sess
+        }];
+    }
+
+    return entries;
+}
+
 #pragma mark - NSScrubberDataSource
 
 - (NSInteger)numberOfItemsForScrubber:(NSScrubber *)scrubber
 {
-    NSArray *serverNames = [[ServerDataManager sharedInstance] sortedServerNames];
-    return (NSInteger)[serverNames count];
+    return (NSInteger)[[self _scrubberEntries] count];
 }
 
 - (NSScrubberItemView *)scrubber:(NSScrubber *)scrubber viewForItemAtIndex:(NSInteger)index
@@ -167,16 +211,9 @@ static NSTouchBarItemIdentifier cotvncTouchBarServerScrubber = @"net.sourceforge
         itemView.identifier = @"ServerItem";
     }
     
-    NSArray *serverNames = [[ServerDataManager sharedInstance] sortedServerNames];
-    if (index >= 0 && index < (NSInteger)[serverNames count]) {
-        NSString *serverName = [serverNames objectAtIndex:index];
-        Session *activeSession = [self activeSessionForServerName:serverName];
-        
-        if (activeSession) {
-            itemView.textField.stringValue = [NSString stringWithFormat:@"🟢 %@", serverName];
-        } else {
-            itemView.textField.stringValue = [NSString stringWithFormat:@"⚡️ %@", serverName];
-        }
+    NSArray<NSDictionary *> *entries = [self _scrubberEntries];
+    if (index >= 0 && index < (NSInteger)[entries count]) {
+        itemView.textField.stringValue = entries[index][@"title"];
     } else {
         itemView.textField.stringValue = @"";
     }
@@ -188,15 +225,12 @@ static NSTouchBarItemIdentifier cotvncTouchBarServerScrubber = @"net.sourceforge
 
 - (NSSize)scrubber:(NSScrubber *)scrubber layout:(NSScrubberFlowLayout *)layout sizeForItemAtIndex:(NSInteger)index
 {
-    NSArray *serverNames = [[ServerDataManager sharedInstance] sortedServerNames];
-    if (index < 0 || index >= (NSInteger)[serverNames count]) {
+    NSArray<NSDictionary *> *entries = [self _scrubberEntries];
+    if (index < 0 || index >= (NSInteger)[entries count]) {
         return NSMakeSize(80.0, 30.0);
     }
     
-    NSString *serverName = [serverNames objectAtIndex:index];
-    Session *activeSession = [self activeSessionForServerName:serverName];
-    NSString *title = activeSession ? [NSString stringWithFormat:@"🟢 %@", serverName] : [NSString stringWithFormat:@"⚡️ %@", serverName];
-    
+    NSString *title = entries[index][@"title"];
     NSDictionary *attributes = @{ NSFontAttributeName: [NSFont systemFontOfSize:15.0] };
     NSSize textSize = [title sizeWithAttributes:attributes];
     CGFloat width = ceil(textSize.width) + 32.0;
@@ -223,10 +257,15 @@ static NSTouchBarItemIdentifier cotvncTouchBarServerScrubber = @"net.sourceforge
     mLastActionIndex = index;
     mLastActionTime = now;
     
-    NSArray *serverNames = [[ServerDataManager sharedInstance] sortedServerNames];
-    if (index >= 0 && index < (NSInteger)[serverNames count]) {
-        NSString *serverName = [serverNames objectAtIndex:index];
-        [[RFBConnectionManager sharedManager] connectToSavedServerByName:serverName];
+    NSArray<NSDictionary *> *entries = [self _scrubberEntries];
+    if (index >= 0 && index < (NSInteger)[entries count]) {
+        NSDictionary *entry = entries[index];
+        Session *sess = entry[@"session"];
+        if (sess) {
+            [[RFBConnectionManager sharedManager] activateSession:sess];
+        } else if (entry[@"serverName"]) {
+            [[RFBConnectionManager sharedManager] connectToSavedServerByName:entry[@"serverName"]];
+        }
     }
 }
 
