@@ -253,8 +253,37 @@ typedef int NSInteger;
     [self addTrackingArea:_cursorTrackingArea];
 }
 
+- (BOOL)_shouldApplyCursorNow
+{
+    if (!_delegate || [_delegate viewOnly])
+        return NO;
+
+    if (![NSApp isActive])
+        return NO;
+
+    NSWindow *win = [self window];
+    if (!win || ![win isVisible])
+        return NO;
+
+    if (([win occlusionState] & NSWindowOcclusionStateVisible) == 0)
+        return NO;
+
+    NSPoint screenPt = [NSEvent mouseLocation];
+    NSInteger topWindowNumber = [NSWindow windowNumberAtPoint:screenPt
+                                 belowWindowWithWindowNumber:0];
+    if (topWindowNumber != [win windowNumber])
+        return NO;
+
+    NSPoint windowPt = [win convertPointFromScreen:screenPt];
+    NSPoint viewPt = [self convertPoint:windowPt fromView:nil];
+    return [self mouse:viewPt inRect:[self visibleRect]];
+}
+
 - (void)cursorUpdate:(NSEvent *)theEvent
 {
+    if (![self _shouldApplyCursorNow])
+        return;
+
     if (_modifierCursor)
         [_modifierCursor set];
     else if (_serverCursor)
@@ -269,6 +298,10 @@ typedef int NSInteger;
         _modifierCursor = nil;
     else
         _modifierCursor = [[self class] _cursorForName: name];
+
+    [[self window] invalidateCursorRectsForView: self];
+    if (![self _shouldApplyCursorNow])
+        return;
 
     if (_modifierCursor)
         [_modifierCursor set];
@@ -286,6 +319,9 @@ typedef int NSInteger;
     _serverCursor = aCursor;
     if (!_modifierCursor) {
         [[self window] invalidateCursorRectsForView: self];
+        if (![self _shouldApplyCursorNow])
+            return;
+
         if (aCursor)
             [aCursor set];
         else
