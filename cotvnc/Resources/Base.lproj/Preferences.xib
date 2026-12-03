@@ -264,7 +264,7 @@ Connections</string>
                                                 <font key="font" metaFont="label"/>
                                                 <string key="title">Displays a touch-friendly floating bar in full-screen sessions to switch between active connections, launch saved servers, open the Connections window, or exit full-screen mode.
 
-Drag the bar to reposition it along the top or bottom edge, or toggle it anytime from the Window menu.</string>
+Drag the bar to reposition it along any screen edge, or toggle it anytime from the Window menu.</string>
                                                 <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
                                                 <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                             </textFieldCell>

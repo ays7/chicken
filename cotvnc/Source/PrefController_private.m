@@ -23,6 +23,7 @@ NSString *kPrefs_IntervalBeforeReconnect_Key = @"IntervalBeforeReconnect";
 NSString *kPrefs_ShowFullScreenControlBar_Key = @"ShowFullScreenControlBar";
 NSString *kPrefs_FullScreenBarAutoCollapse_Key = @"FullScreenControlBarAutoCollapse";
 NSString *kPrefs_FullScreenBarBottomEdge_Key = @"FullScreenControlBarBottomEdge";
+NSString *kPrefs_FullScreenBarEdge_Key = @"FullScreenControlBarEdge";
 NSString *kPrefs_FullScreenBarNormalizedX_Key = @"FullScreenControlBarNormalizedX";
 
 

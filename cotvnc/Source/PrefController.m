@@ -43,6 +43,7 @@ NSString * const cotvncFullScreenBarPrefsDidChangeNotification = @"cotvncFullScr
 		[NSNumber numberWithBool: YES],			kPrefs_ShowFullScreenControlBar_Key,
 		[NSNumber numberWithBool: YES],			kPrefs_FullScreenBarAutoCollapse_Key,
 		[NSNumber numberWithBool: NO],			kPrefs_FullScreenBarBottomEdge_Key,
+		[NSNumber numberWithInteger: FullScreenControlBarEdgeTop], kPrefs_FullScreenBarEdge_Key,
 		[NSNumber numberWithDouble: 0.5],		kPrefs_FullScreenBarNormalizedX_Key,
 		nil,									nil];
 	
@@ -219,6 +220,29 @@ NSString * const cotvncFullScreenBarPrefsDidChangeNotification = @"cotvncFullScr
 - (void)setFullScreenControlBarOnBottomEdge:(BOOL)bottomEdge
 {
 	[[NSUserDefaults standardUserDefaults] setBool:bottomEdge forKey:kPrefs_FullScreenBarBottomEdge_Key];
+	[[NSUserDefaults standardUserDefaults] setInteger:(bottomEdge ? FullScreenControlBarEdgeBottom : FullScreenControlBarEdgeTop)
+	                                           forKey:kPrefs_FullScreenBarEdge_Key];
+	[[NSNotificationCenter defaultCenter] postNotificationName:cotvncFullScreenBarPrefsDidChangeNotification object:self];
+}
+
+- (FullScreenControlBarEdge)fullScreenControlBarEdge
+{
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	if ([defaults objectForKey:kPrefs_FullScreenBarEdge_Key] == nil) {
+		return [self fullScreenControlBarOnBottomEdge] ? FullScreenControlBarEdgeBottom : FullScreenControlBarEdgeTop;
+	}
+	NSInteger raw = [defaults integerForKey:kPrefs_FullScreenBarEdge_Key];
+	if (raw < FullScreenControlBarEdgeTop || raw > FullScreenControlBarEdgeRight) {
+		return FullScreenControlBarEdgeTop;
+	}
+	return (FullScreenControlBarEdge)raw;
+}
+
+- (void)setFullScreenControlBarEdge:(FullScreenControlBarEdge)edge
+{
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	[defaults setInteger:edge forKey:kPrefs_FullScreenBarEdge_Key];
+	[defaults setBool:(edge == FullScreenControlBarEdgeBottom) forKey:kPrefs_FullScreenBarBottomEdge_Key];
 	[[NSNotificationCenter defaultCenter] postNotificationName:cotvncFullScreenBarPrefsDidChangeNotification object:self];
 }
 

@@ -15,8 +15,14 @@ static const CGFloat kBarExpandedHeight = 42.0;
 static const CGFloat kBarCollapsedHeight = 28.0;
 static const CGFloat kBarMinExpandedWidth = 260.0;
 static const CGFloat kBarMaxExpandedWidth = 860.0;
+static const CGFloat kBarVerticalExpandedWidth = 148.0;
+static const CGFloat kBarVerticalMinHeight = 220.0;
+static const CGFloat kBarVerticalMaxHeight = 640.0;
+static const CGFloat kBarVerticalCollapsedWidth = 28.0;
+static const CGFloat kBarVerticalCollapsedHeight = 58.0;
 static const CGFloat kBarScreenMargin = 24.0;
 static const CGFloat kBarTopBottomMargin = 8.0;
+static const CGFloat kBarSideMargin = 8.0;
 static const CGFloat kBarPillHeight = 30.0;
 static const CGFloat kBarDragThreshold = 5.0;
 static const CGFloat kBarScrollDragThreshold = 6.0;
@@ -43,7 +49,20 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 
 @end
 
+@interface FullScreenBarFlippedView : NSView
+@end
+
+@implementation FullScreenBarFlippedView
+
+- (BOOL)isFlipped
+{
+    return YES;
+}
+
+@end
+
 @interface FullScreenBarDragGripView : NSView
+@property (nonatomic, assign) BOOL isHorizontalDots;
 @end
 
 @implementation FullScreenBarDragGripView
@@ -59,11 +78,20 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     NSRect bounds = self.bounds;
     CGFloat centerX = floor(NSWidth(bounds) * 0.5);
     CGFloat centerY = floor(NSHeight(bounds) * 0.5);
-    for (CGFloat dy = -5.0; dy <= 5.0; dy += 5.0) {
-        NSRect dotLeft = NSMakeRect(centerX - 3.0, centerY + dy - 1.0, 2.0, 2.0);
-        NSRect dotRight = NSMakeRect(centerX + 1.0, centerY + dy - 1.0, 2.0, 2.0);
-        [[NSBezierPath bezierPathWithOvalInRect:dotLeft] fill];
-        [[NSBezierPath bezierPathWithOvalInRect:dotRight] fill];
+    if (self.isHorizontalDots) {
+        for (CGFloat dx = -5.0; dx <= 5.0; dx += 5.0) {
+            NSRect dotTop = NSMakeRect(centerX + dx - 1.0, centerY + 1.0, 2.0, 2.0);
+            NSRect dotBottom = NSMakeRect(centerX + dx - 1.0, centerY - 3.0, 2.0, 2.0);
+            [[NSBezierPath bezierPathWithOvalInRect:dotTop] fill];
+            [[NSBezierPath bezierPathWithOvalInRect:dotBottom] fill];
+        }
+    } else {
+        for (CGFloat dy = -5.0; dy <= 5.0; dy += 5.0) {
+            NSRect dotLeft = NSMakeRect(centerX - 3.0, centerY + dy - 1.0, 2.0, 2.0);
+            NSRect dotRight = NSMakeRect(centerX + 1.0, centerY + dy - 1.0, 2.0, 2.0);
+            [[NSBezierPath bezierPathWithOvalInRect:dotLeft] fill];
+            [[NSBezierPath bezierPathWithOvalInRect:dotRight] fill];
+        }
     }
 }
 
@@ -75,6 +103,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 @end
 
 @interface FullScreenBarScrollView : NSScrollView
+@property (nonatomic, assign) BOOL isVertical;
 @end
 
 @interface FullScreenBarActionButton : NSView
@@ -84,8 +113,10 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 @property (nonatomic, assign) BOOL isActiveSession;
 @property (nonatomic, assign) BOOL isHighlightedState;
 @property (nonatomic, assign) BOOL isCollapsedPill;
+@property (nonatomic, assign) BOOL isVerticalCollapsedPill;
 @property (nonatomic, assign) BOOL isCompactButton;
 @property (nonatomic, assign) BOOL allowHorizontalScrollDrag;
+@property (nonatomic, assign) BOOL isVerticalScrollDrag;
 @property (nonatomic, assign) BOOL allowPanelDrag;
 @property (nonatomic, weak) FullScreenControlBarController *controller;
 @property (nonatomic, weak, nullable) NSScrollView *parentScrollView;
@@ -106,8 +137,9 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     NSView *_expandedContainer;
     FullScreenBarDragGripView *_dragGripView;
     FullScreenBarActionButton *_connectionsButton;
+    NSView *_verticalUtilitySeparator;
     FullScreenBarScrollView *_scrollView;
-    NSView *_sessionStripView;
+    FullScreenBarFlippedView *_sessionStripView;
     FullScreenBarActionButton *_pinButton;
     FullScreenBarActionButton *_exitFullScreenButton;
     FullScreenBarActionButton *_collapseButton;
@@ -229,6 +261,28 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 
 - (void)scrollWheel:(NSEvent *)event
 {
+    NSClipView *clipView = self.contentView;
+    NSView *docView = self.documentView;
+    if (!clipView || !docView) {
+        return;
+    }
+
+    if (self.isVertical) {
+        CGFloat delta = event.scrollingDeltaY;
+        if (fabs(delta) < 0.01) {
+            [super scrollWheel:event];
+            return;
+        }
+        CGFloat maxScrollY = MAX(0.0, NSHeight(docView.bounds) - NSHeight(clipView.bounds));
+        NSPoint origin = clipView.bounds.origin;
+        CGFloat multiplier = event.hasPreciseScrollingDeltas ? 1.0 : 12.0;
+        origin.y -= delta * multiplier;
+        origin.y = MAX(0.0, MIN(maxScrollY, origin.y));
+        [clipView scrollToPoint:origin];
+        [self reflectScrolledClipView:clipView];
+        return;
+    }
+
     CGFloat delta = event.scrollingDeltaX;
     if (fabs(delta) < 0.1) {
         delta = event.scrollingDeltaY;
@@ -238,11 +292,6 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
         return;
     }
 
-    NSClipView *clipView = self.contentView;
-    NSView *docView = self.documentView;
-    if (!clipView || !docView) {
-        return;
-    }
     CGFloat maxScrollX = MAX(0.0, NSWidth(docView.bounds) - NSWidth(clipView.bounds));
     NSPoint origin = clipView.bounds.origin;
     CGFloat multiplier = event.hasPreciseScrollingDeltas ? 1.0 : 12.0;
@@ -264,6 +313,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     BOOL _isHovered;
     NSPoint _pressScreenPoint;
     CGFloat _initialScrollX;
+    CGFloat _initialScrollY;
 }
 @end
 
@@ -399,6 +449,32 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
         return;
     }
 
+    if (self.isVerticalCollapsedPill) {
+        NSMutableParagraphStyle *vPara = [[NSMutableParagraphStyle alloc] init];
+        vPara.alignment = NSTextAlignmentCenter;
+
+        NSDictionary *dotAttrs = @{
+            NSFontAttributeName: [NSFont systemFontOfSize:11.0],
+            NSParagraphStyleAttributeName: vPara
+        };
+        NSDictionary *chevAttrs = @{
+            NSFontAttributeName: [NSFont systemFontOfSize:12.0 weight:NSFontWeightSemibold],
+            NSForegroundColorAttributeName: [NSColor colorWithWhite:1.0 alpha:0.95],
+            NSParagraphStyleAttributeName: vPara
+        };
+
+        NSString *dot = @"🟢";
+        NSSize dotSize = [dot sizeWithAttributes:dotAttrs];
+        NSRect dotRect = NSMakeRect(0.0, floor(NSHeight(bounds) * 0.5 + 1.0), NSWidth(bounds), ceil(dotSize.height));
+        [dot drawInRect:dotRect withAttributes:dotAttrs];
+
+        NSString *chev = self.titleText ?: @"▸";
+        NSSize chevSize = [chev sizeWithAttributes:chevAttrs];
+        NSRect chevRect = NSMakeRect(0.0, floor(NSHeight(bounds) * 0.5 - chevSize.height - 1.0), NSWidth(bounds), ceil(chevSize.height));
+        [chev drawInRect:chevRect withAttributes:chevAttrs];
+        return;
+    }
+
     CGFloat fontSize = self.isCollapsedPill ? 12.0 : 13.0;
     NSMutableParagraphStyle *para = [[NSMutableParagraphStyle alloc] init];
     para.lineBreakMode = NSLineBreakByTruncatingTail;
@@ -426,6 +502,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     _pressScreenPoint = [self.window convertPointToScreen:event.locationInWindow];
     if (self.parentScrollView) {
         _initialScrollX = self.parentScrollView.contentView.bounds.origin.x;
+        _initialScrollY = self.parentScrollView.contentView.bounds.origin.y;
     }
     [self setNeedsDisplay:YES];
 }
@@ -453,7 +530,8 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     }
 
     if (self.allowHorizontalScrollDrag && self.parentScrollView) {
-        if (!_didDrag && fabs(dx) >= kBarScrollDragThreshold) {
+        CGFloat primaryDelta = self.isVerticalScrollDrag ? dy : dx;
+        if (!_didDrag && fabs(primaryDelta) >= kBarScrollDragThreshold) {
             _didDrag = YES;
             _isPressed = NO;
             [self setNeedsDisplay:YES];
@@ -462,9 +540,15 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
             NSClipView *clipView = self.parentScrollView.contentView;
             NSView *docView = self.parentScrollView.documentView;
             if (clipView && docView) {
-                CGFloat maxScrollX = MAX(0.0, NSWidth(docView.bounds) - NSWidth(clipView.bounds));
-                CGFloat targetX = MAX(0.0, MIN(maxScrollX, _initialScrollX - dx));
-                [clipView scrollToPoint:NSMakePoint(targetX, 0.0)];
+                if (self.isVerticalScrollDrag) {
+                    CGFloat maxScrollY = MAX(0.0, NSHeight(docView.bounds) - NSHeight(clipView.bounds));
+                    CGFloat targetY = MAX(0.0, MIN(maxScrollY, _initialScrollY + dy));
+                    [clipView scrollToPoint:NSMakePoint(0.0, targetY)];
+                } else {
+                    CGFloat maxScrollX = MAX(0.0, NSWidth(docView.bounds) - NSWidth(clipView.bounds));
+                    CGFloat targetX = MAX(0.0, MIN(maxScrollX, _initialScrollX - dx));
+                    [clipView scrollToPoint:NSMakePoint(targetX, 0.0)];
+                }
                 [self.parentScrollView reflectScrolledClipView:clipView];
             }
         }
@@ -698,9 +782,15 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     _scrollView.hasVerticalScroller = NO;
     _scrollView.autohidesScrollers = YES;
 
-    _sessionStripView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 200, kBarPillHeight)];
+    _sessionStripView = [[FullScreenBarFlippedView alloc] initWithFrame:NSMakeRect(0, 0, 200, kBarPillHeight)];
     _scrollView.documentView = _sessionStripView;
     [_expandedContainer addSubview:_scrollView];
+
+    _verticalUtilitySeparator = [[NSView alloc] initWithFrame:NSMakeRect(10, 0, 128, 1)];
+    _verticalUtilitySeparator.wantsLayer = YES;
+    _verticalUtilitySeparator.layer.backgroundColor = [[NSColor colorWithWhite:1.0 alpha:0.18] CGColor];
+    _verticalUtilitySeparator.hidden = YES;
+    [_expandedContainer addSubview:_verticalUtilitySeparator];
 
     _pinButton = [[FullScreenBarActionButton alloc] initWithFrame:NSMakeRect(0, 0, 30, kBarPillHeight)];
     _pinButton.isCompactButton = YES;
@@ -768,6 +858,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
         _expandedContainer = nil;
         _dragGripView = nil;
         _connectionsButton = nil;
+        _verticalUtilitySeparator = nil;
         _scrollView = nil;
         _sessionStripView = nil;
         _pinButton = nil;
@@ -778,6 +869,17 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 }
 
 #pragma mark - Data & Items
+
+- (FullScreenControlBarEdge)currentEdge
+{
+    return [[PrefController sharedController] fullScreenControlBarEdge];
+}
+
+- (BOOL)isVerticalEdge
+{
+    FullScreenControlBarEdge edge = [self currentEdge];
+    return (edge == FullScreenControlBarEdgeLeft || edge == FullScreenControlBarEdgeRight);
+}
 
 - (void)syncUtilityButtonStates
 {
@@ -792,8 +894,22 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
                                accessibility:@"Pin Session Bar"];
     [_pinButton setNeedsDisplay:YES];
 
-    BOOL onBottom = [[PrefController sharedController] fullScreenControlBarOnBottomEdge];
-    _collapseButton.iconImage = [self symbolNamed:(onBottom ? @"chevron.down" : @"chevron.up")
+    FullScreenControlBarEdge edge = [self currentEdge];
+    BOOL isVertical = (edge == FullScreenControlBarEdgeLeft || edge == FullScreenControlBarEdgeRight);
+    NSString *collapseSymbol = @"chevron.up";
+    NSString *pillChevron = @"▾";
+    if (edge == FullScreenControlBarEdgeBottom) {
+        collapseSymbol = @"chevron.down";
+        pillChevron = @"▴";
+    } else if (edge == FullScreenControlBarEdgeLeft) {
+        collapseSymbol = @"chevron.left";
+        pillChevron = @"▸";
+    } else if (edge == FullScreenControlBarEdgeRight) {
+        collapseSymbol = @"chevron.right";
+        pillChevron = @"◂";
+    }
+
+    _collapseButton.iconImage = [self symbolNamed:collapseSymbol
                                          fallback:nil
                                     accessibility:@"Collapse"];
     [_collapseButton setNeedsDisplay:YES];
@@ -802,20 +918,29 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     if (!currentTitle || [currentTitle length] == 0) {
         currentTitle = @"Session";
     }
-    NSString *chevron = onBottom ? @"▴" : @"▾";
-    _collapsedPillButton.titleText = [NSString stringWithFormat:@"🟢 %@  %@", currentTitle, chevron];
+    _collapsedPillButton.isVerticalCollapsedPill = isVertical;
+    if (isVertical) {
+        _collapsedPillButton.titleText = pillChevron;
+        _collapsedPillButton.toolTip = currentTitle;
+    } else {
+        _collapsedPillButton.titleText = [NSString stringWithFormat:@"🟢 %@  %@", currentTitle, pillChevron];
+        _collapsedPillButton.toolTip = nil;
+    }
     [_collapsedPillButton setNeedsDisplay:YES];
 }
 
-- (void)reloadItems
+- (nullable FullScreenBarActionButton *)rebuildStripItems
 {
     if (!_panel || !_sessionStripView) {
-        return;
+        return nil;
     }
 
     for (NSView *sub in [_sessionStripView.subviews copy]) {
         [sub removeFromSuperview];
     }
+
+    BOOL vertical = [self isVerticalEdge];
+    _scrollView.isVertical = vertical;
 
     RFBConnectionManager *mgr = [RFBConnectionManager sharedManager];
     NSArray<Session *> *allSessions = [mgr sessions];
@@ -833,7 +958,8 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     }
 
     const CGFloat itemSpacing = 6.0;
-    CGFloat x = 0.0;
+    const CGFloat verticalPillWidth = kBarVerticalExpandedWidth - 16.0;
+    CGFloat pos = 0.0;
     FullScreenBarActionButton *currentBtn = nil;
 
     for (Session *sess in connectedSessions) {
@@ -846,12 +972,18 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
         btn.isActiveSession = YES;
         btn.isCurrentSession = (sess == _session);
         btn.allowHorizontalScrollDrag = YES;
+        btn.isVerticalScrollDrag = vertical;
         btn.parentScrollView = _scrollView;
         btn.controller = self;
-        NSSize sz = [btn preferredSize];
-        CGFloat y = floor((kBarPillHeight - sz.height) * 0.5);
-        btn.frame = NSMakeRect(x, y, sz.width, sz.height);
-        x += sz.width + itemSpacing;
+        if (vertical) {
+            btn.frame = NSMakeRect(0.0, pos, verticalPillWidth, kBarPillHeight);
+            pos += kBarPillHeight + itemSpacing;
+        } else {
+            NSSize sz = [btn preferredSize];
+            CGFloat y = floor((kBarPillHeight - sz.height) * 0.5);
+            btn.frame = NSMakeRect(pos, y, sz.width, sz.height);
+            pos += sz.width + itemSpacing;
+        }
 
         __weak Session *weakTarget = sess;
         btn.actionHandler = ^{
@@ -875,12 +1007,18 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     }
 
     if ([connectedSessions count] > 0 && [disconnectedSaved count] > 0) {
-        CGFloat divY = floor((kBarPillHeight - 20.0) * 0.5);
-        NSView *divider = [[NSView alloc] initWithFrame:NSMakeRect(x, divY, 1.0, 20.0)];
+        NSView *divider;
+        if (vertical) {
+            divider = [[NSView alloc] initWithFrame:NSMakeRect(6.0, pos, verticalPillWidth - 12.0, 1.0)];
+            pos += 1.0 + itemSpacing;
+        } else {
+            CGFloat divY = floor((kBarPillHeight - 20.0) * 0.5);
+            divider = [[NSView alloc] initWithFrame:NSMakeRect(pos, divY, 1.0, 20.0)];
+            pos += 1.0 + itemSpacing;
+        }
         divider.wantsLayer = YES;
         divider.layer.backgroundColor = [[NSColor colorWithWhite:1.0 alpha:0.20] CGColor];
         [_sessionStripView addSubview:divider];
-        x += 1.0 + itemSpacing;
     }
 
     for (NSString *serverName in disconnectedSaved) {
@@ -888,12 +1026,18 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
         btn.titleText = [NSString stringWithFormat:@"⚡️ %@", serverName];
         btn.isActiveSession = NO;
         btn.allowHorizontalScrollDrag = YES;
+        btn.isVerticalScrollDrag = vertical;
         btn.parentScrollView = _scrollView;
         btn.controller = self;
-        NSSize sz = [btn preferredSize];
-        CGFloat y = floor((kBarPillHeight - sz.height) * 0.5);
-        btn.frame = NSMakeRect(x, y, sz.width, sz.height);
-        x += sz.width + itemSpacing;
+        if (vertical) {
+            btn.frame = NSMakeRect(0.0, pos, verticalPillWidth, kBarPillHeight);
+            pos += kBarPillHeight + itemSpacing;
+        } else {
+            NSSize sz = [btn preferredSize];
+            CGFloat y = floor((kBarPillHeight - sz.height) * 0.5);
+            btn.frame = NSMakeRect(pos, y, sz.width, sz.height);
+            pos += sz.width + itemSpacing;
+        }
 
         NSString *targetName = [serverName copy];
         btn.actionHandler = ^{
@@ -902,9 +1046,22 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
         [_sessionStripView addSubview:btn];
     }
 
-    CGFloat totalWidth = (x > itemSpacing) ? (x - itemSpacing) : 1.0;
-    [_sessionStripView setFrame:NSMakeRect(0.0, 0.0, totalWidth, kBarPillHeight)];
+    CGFloat totalSpan = (pos > itemSpacing) ? (pos - itemSpacing) : 1.0;
+    if (vertical) {
+        [_sessionStripView setFrame:NSMakeRect(0.0, 0.0, verticalPillWidth, totalSpan)];
+    } else {
+        [_sessionStripView setFrame:NSMakeRect(0.0, 0.0, totalSpan, kBarPillHeight)];
+    }
+    return currentBtn;
+}
 
+- (void)reloadItems
+{
+    if (!_panel || !_sessionStripView) {
+        return;
+    }
+
+    FullScreenBarActionButton *currentBtn = [self rebuildStripItems];
     [self syncUtilityButtonStates];
     [self applyLayoutFrameAnimated:NO];
 
@@ -926,10 +1083,32 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 
 - (NSSize)desiredBarSizeForScreen:(NSScreen *)screen
 {
+    BOOL vertical = [self isVerticalEdge];
+
     if (_isCollapsed) {
+        if (vertical) {
+            return NSMakeSize(kBarVerticalCollapsedWidth, kBarVerticalCollapsedHeight);
+        }
         NSSize pillSize = [_collapsedPillButton preferredSize];
         CGFloat w = MAX(110.0, MIN(240.0, pillSize.width + 8.0));
         return NSMakeSize(w, kBarCollapsedHeight);
+    }
+
+    if (vertical) {
+        CGFloat screenH = screen ? NSHeight(screen.frame) : 900.0;
+        CGFloat topInset = 0.0;
+        if (@available(macOS 12.0, *)) {
+            if (screen) {
+                topInset = screen.safeAreaInsets.top;
+            }
+        }
+        CGFloat maxAllowedH = MAX(kBarVerticalMinHeight, MIN(screenH - topInset - (kBarScreenMargin * 2.0), kBarVerticalMaxHeight));
+        CGFloat stripH = NSHeight(_sessionStripView.frame);
+        // Top grip/pad (16) + utility row (28) + separator/padding (14) + bottom pad (8) = 66
+        CGFloat chromeH = 66.0;
+        CGFloat idealH = chromeH + stripH;
+        CGFloat finalH = MAX(kBarVerticalMinHeight, MIN(maxAllowedH, idealH));
+        return NSMakeSize(kBarVerticalExpandedWidth, finalH);
     }
 
     CGFloat screenW = screen ? NSWidth(screen.frame) : 1440.0;
@@ -943,17 +1122,44 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     return NSMakeSize(finalW, kBarExpandedHeight);
 }
 
-- (void)layoutExpandedSubviewsForWidth:(CGFloat)barWidth
+- (void)layoutExpandedSubviewsForSize:(NSSize)barSize
 {
     if (!_expandedContainer) {
         return;
     }
+
+    if ([self isVerticalEdge]) {
+        _dragGripView.isHorizontalDots = YES;
+        _dragGripView.frame = NSMakeRect(floor((barSize.width - 30.0) * 0.5), barSize.height - 14.0, 30.0, 10.0);
+        [_dragGripView setNeedsDisplay:YES];
+
+        CGFloat btnSize = 28.0;
+        CGFloat btnSpacing = 6.0;
+        CGFloat rowY = barSize.height - 16.0 - btnSize;
+        CGFloat startX = floor((barSize.width - (btnSize * 4.0 + btnSpacing * 3.0)) * 0.5);
+        _connectionsButton.frame = NSMakeRect(startX, rowY, btnSize, btnSize);
+        _pinButton.frame = NSMakeRect(startX + (btnSize + btnSpacing) * 1.0, rowY, btnSize, btnSize);
+        _exitFullScreenButton.frame = NSMakeRect(startX + (btnSize + btnSpacing) * 2.0, rowY, btnSize, btnSize);
+        _collapseButton.frame = NSMakeRect(startX + (btnSize + btnSpacing) * 3.0, rowY, btnSize, btnSize);
+
+        _verticalUtilitySeparator.hidden = NO;
+        _verticalUtilitySeparator.frame = NSMakeRect(10.0, rowY - 7.0, barSize.width - 20.0, 1.0);
+
+        CGFloat scrollH = MAX(40.0, (rowY - 14.0) - 8.0);
+        _scrollView.frame = NSMakeRect(8.0, 8.0, barSize.width - 16.0, scrollH);
+        return;
+    }
+
+    _verticalUtilitySeparator.hidden = YES;
+    _dragGripView.isHorizontalDots = NO;
     CGFloat y = floor((kBarExpandedHeight - kBarPillHeight) * 0.5);
     _dragGripView.frame = NSMakeRect(4.0, y, 10.0, kBarPillHeight);
+    [_dragGripView setNeedsDisplay:YES];
+
     CGFloat leftX = 16.0;
     _connectionsButton.frame = NSMakeRect(leftX, y, 30.0, kBarPillHeight);
 
-    CGFloat rightEdge = barWidth - 10.0;
+    CGFloat rightEdge = barSize.width - 10.0;
     _collapseButton.frame = NSMakeRect(rightEdge - 30.0, y, 30.0, kBarPillHeight);
     _exitFullScreenButton.frame = NSMakeRect(NSMinX(_collapseButton.frame) - 6.0 - 30.0, y, 30.0, kBarPillHeight);
     _pinButton.frame = NSMakeRect(NSMinX(_exitFullScreenButton.frame) - 6.0 - 30.0, y, 30.0, kBarPillHeight);
@@ -967,26 +1173,44 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 {
     NSRect sf = screen ? screen.frame : NSMakeRect(0, 0, 1440, 900);
     PrefController *prefs = [PrefController sharedController];
-    double normX = [prefs fullScreenControlBarNormalizedX];
-    BOOL onBottom = [prefs fullScreenControlBarOnBottomEdge];
+    double normPos = [prefs fullScreenControlBarNormalizedX];
+    FullScreenControlBarEdge edge = [prefs fullScreenControlBarEdge];
+
+    CGFloat topInset = 0.0;
+    CGFloat bottomInset = 0.0;
+    CGFloat leftInset = 0.0;
+    CGFloat rightInset = 0.0;
+    if (@available(macOS 12.0, *)) {
+        if (screen) {
+            NSEdgeInsets insets = screen.safeAreaInsets;
+            topInset = insets.top;
+            bottomInset = insets.bottom;
+            leftInset = insets.left;
+            rightInset = insets.right;
+        }
+    }
+
+    if (edge == FullScreenControlBarEdgeLeft || edge == FullScreenControlBarEdgeRight) {
+        CGFloat x = (edge == FullScreenControlBarEdgeLeft)
+            ? (NSMinX(sf) + leftInset + kBarSideMargin)
+            : (NSMaxX(sf) - rightInset - kBarSideMargin - size.width);
+        CGFloat minY = NSMinY(sf) + bottomInset + kBarScreenMargin;
+        CGFloat maxY = MAX(minY, NSMaxY(sf) - topInset - kBarScreenMargin - size.height);
+        CGFloat y = floor(minY + (maxY - minY) * normPos);
+        return NSMakeRect(x, y, size.width, size.height);
+    }
 
     CGFloat minX = NSMinX(sf) + kBarScreenMargin;
     CGFloat maxX = MAX(minX, NSMaxX(sf) - kBarScreenMargin - size.width);
-    CGFloat x = floor(minX + (maxX - minX) * normX);
+    CGFloat x = floor(minX + (maxX - minX) * normPos);
 
     CGFloat y;
-    if (onBottom) {
-        CGFloat bottomInset = 0.0;
-        if (@available(macOS 12.0, *)) {
-            if (screen) {
-                bottomInset = screen.safeAreaInsets.bottom;
-            }
-        }
+    if (edge == FullScreenControlBarEdgeBottom) {
         y = NSMinY(sf) + bottomInset + kBarTopBottomMargin + 2.0;
     } else {
         CGFloat topOffset = kBarTopBottomMargin;
         if (@available(macOS 12.0, *)) {
-            if (screen && screen.safeAreaInsets.top > 0.0) {
+            if (screen && topInset > 0.0) {
                 NSRect auxLeft = screen.auxiliaryTopLeftArea;
                 NSRect auxRight = screen.auxiliaryTopRightArea;
                 BOOL overlapsNotch = YES;
@@ -996,7 +1220,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
                     overlapsNotch = (x + size.width > notchMinX - 4.0) && (x < notchMaxX + 4.0);
                 }
                 if (overlapsNotch) {
-                    topOffset = screen.safeAreaInsets.top + 6.0;
+                    topOffset = topInset + 6.0;
                 }
             }
         }
@@ -1016,7 +1240,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     NSRect targetFrame = [self panelFrameForSize:size onScreen:screen];
 
     if (!_isCollapsed) {
-        [self layoutExpandedSubviewsForWidth:size.width];
+        [self layoutExpandedSubviewsForSize:size];
     }
 
     _hudView.layer.cornerRadius = _isCollapsed ? 14.0 : 12.0;
@@ -1033,7 +1257,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
                 return;
             }
             if (!strongSelf->_isCollapsed && strongSelf->_hudView) {
-                [strongSelf layoutExpandedSubviewsForWidth:NSWidth(strongSelf->_hudView.bounds)];
+                [strongSelf layoutExpandedSubviewsForSize:strongSelf->_hudView.bounds.size];
             }
             [strongSelf->_panel invalidateShadow];
         }];
@@ -1143,8 +1367,8 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     CGFloat dx = screenPoint.x - _dragStartScreenPoint.x;
     CGFloat dy = screenPoint.y - _dragStartScreenPoint.y;
 
-    CGFloat minX = NSMinX(sf) + kBarScreenMargin;
-    CGFloat maxX = MAX(minX, NSMaxX(sf) - kBarScreenMargin - NSWidth(_dragStartFrame));
+    CGFloat minX = NSMinX(sf) + kBarSideMargin;
+    CGFloat maxX = MAX(minX, NSMaxX(sf) - kBarSideMargin - NSWidth(_dragStartFrame));
     CGFloat newX = MAX(minX, MIN(maxX, _dragStartFrame.origin.x + dx));
 
     CGFloat minY = NSMinY(sf) + kBarTopBottomMargin;
@@ -1165,26 +1389,67 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     NSRect sf = screen ? screen.frame : NSMakeRect(0, 0, 1440, 900);
     NSRect currentFrame = [_panel frame];
 
-    CGFloat minX = NSMinX(sf) + kBarScreenMargin;
-    CGFloat maxX = MAX(minX, NSMaxX(sf) - kBarScreenMargin - NSWidth(currentFrame));
-    double normX = 0.5;
-    if (maxX > minX) {
-        normX = (currentFrame.origin.x - minX) / (maxX - minX);
-        if (normX < 0.0) normX = 0.0;
-        if (normX > 1.0) normX = 1.0;
+    CGFloat midX = NSMidX(currentFrame);
+    CGFloat midY = NSMidY(currentFrame);
+
+    CGFloat distTop = fabs(NSMaxY(sf) - midY);
+    CGFloat distBottom = fabs(midY - NSMinY(sf));
+    CGFloat distLeft = fabs(midX - NSMinX(sf));
+    CGFloat distRight = fabs(NSMaxX(sf) - midX);
+
+    FullScreenControlBarEdge chosenEdge = FullScreenControlBarEdgeTop;
+    CGFloat minDist = distTop;
+    if (distBottom < minDist) {
+        minDist = distBottom;
+        chosenEdge = FullScreenControlBarEdgeBottom;
+    }
+    if (distLeft < minDist) {
+        minDist = distLeft;
+        chosenEdge = FullScreenControlBarEdgeLeft;
+    }
+    if (distRight < minDist) {
+        chosenEdge = FullScreenControlBarEdgeRight;
     }
 
-    CGFloat midY = NSMidY(currentFrame);
-    BOOL snapBottom = (midY < NSMidY(sf));
+    double normPos = 0.5;
+    if (chosenEdge == FullScreenControlBarEdgeLeft || chosenEdge == FullScreenControlBarEdgeRight) {
+        CGFloat topInset = 0.0;
+        CGFloat bottomInset = 0.0;
+        if (@available(macOS 12.0, *)) {
+            if (screen) {
+                topInset = screen.safeAreaInsets.top;
+                bottomInset = screen.safeAreaInsets.bottom;
+            }
+        }
+        CGFloat minY = NSMinY(sf) + bottomInset + kBarScreenMargin;
+        CGFloat maxY = MAX(minY, NSMaxY(sf) - topInset - kBarScreenMargin - NSHeight(currentFrame));
+        if (maxY > minY) {
+            normPos = (currentFrame.origin.y - minY) / (maxY - minY);
+            if (normPos < 0.0) normPos = 0.0;
+            if (normPos > 1.0) normPos = 1.0;
+        }
+    } else {
+        CGFloat minX = NSMinX(sf) + kBarScreenMargin;
+        CGFloat maxX = MAX(minX, NSMaxX(sf) - kBarScreenMargin - NSWidth(currentFrame));
+        if (maxX > minX) {
+            normPos = (currentFrame.origin.x - minX) / (maxX - minX);
+            if (normPos < 0.0) normPos = 0.0;
+            if (normPos > 1.0) normPos = 1.0;
+        }
+    }
 
     PrefController *prefs = [PrefController sharedController];
     _suppressPrefsNotification = YES;
-    [prefs setFullScreenControlBarNormalizedX:normX];
-    [prefs setFullScreenControlBarOnBottomEdge:snapBottom];
+    [prefs setFullScreenControlBarNormalizedX:normPos];
+    [prefs setFullScreenControlBarEdge:chosenEdge];
     _suppressPrefsNotification = NO;
 
+    FullScreenBarActionButton *currentBtn = [self rebuildStripItems];
     [self syncUtilityButtonStates];
     [self applyLayoutFrameAnimated:YES];
+    if (currentBtn && _scrollView) {
+        [_sessionStripView scrollRectToVisible:currentBtn.frame];
+    }
     [self restartAutoCollapseTimerIfNeeded];
 }
 
@@ -1225,6 +1490,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     }
 
     if (_isAttached) {
+        [self rebuildStripItems];
         [self syncUtilityButtonStates];
         if ([win isKeyWindow]) {
             [self applyLayoutFrameAnimated:YES];

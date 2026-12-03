@@ -11,6 +11,13 @@
 
 extern NSString * const cotvncFullScreenBarPrefsDidChangeNotification;
 
+typedef NS_ENUM(NSInteger, FullScreenControlBarEdge) {
+	FullScreenControlBarEdgeTop = 0,
+	FullScreenControlBarEdgeBottom = 1,
+	FullScreenControlBarEdgeLeft = 2,
+	FullScreenControlBarEdgeRight = 3,
+};
+
 @interface PrefController : NSObject {
 	IBOutlet NSWindow *mWindow;
 
@@ -45,6 +52,8 @@ extern NSString * const cotvncFullScreenBarPrefsDidChangeNotification;
 - (void)setAutoCollapseFullScreenControlBar:(BOOL)autoCollapse;
 - (BOOL)fullScreenControlBarOnBottomEdge;
 - (void)setFullScreenControlBarOnBottomEdge:(BOOL)bottomEdge;
+- (FullScreenControlBarEdge)fullScreenControlBarEdge;
+- (void)setFullScreenControlBarEdge:(FullScreenControlBarEdge)edge;
 - (double)fullScreenControlBarNormalizedX;
 - (void)setFullScreenControlBarNormalizedX:(double)normalizedX;
 
