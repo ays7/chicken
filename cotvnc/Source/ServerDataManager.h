@@ -61,6 +61,7 @@
 
 #define ServerListChangeMsg @"ServerListChangeMsg"
 #define NetworkScanStateChangeMsg @"NetworkScanStateChangeMsg"
+#define ServerShortcutChangeMsg @"ServerShortcutChangeMsg"
 
 /**
  *  Accessor method to fetch the singleton instance for this class. Use this method
@@ -178,5 +179,14 @@
 - (void)startNetworkScan;
 - (void)stopNetworkScan;
 - (BOOL)isNetworkScanning;
+
+// Per-connection activation shortcuts
+- (NSArray<id<IServerData>> *)serversMatchingShortcutCharacters:(NSString *)characters
+                                                       modifiers:(NSEventModifierFlags)modifiers
+                                                 excludingServer:(id<IServerData>)excludedServer;
+- (BOOL)nextAvailableDefaultShortcutCharacters:(NSString **)outCharacters
+                                       modifiers:(NSEventModifierFlags *)outModifiers
+                                 excludingServer:(id<IServerData>)excludedServer;
+- (NSString *)conflictDescriptionForServer:(id<IServerData>)server;
 
 @end

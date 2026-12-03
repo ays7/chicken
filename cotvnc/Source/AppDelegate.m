@@ -234,6 +234,24 @@
     [dockConnections removeObject:conn];
 }
 
+- (BOOL)hasPendingDockConnectionForServer:(id<IServerData>)server
+{
+    if (!server) {
+        return NO;
+    }
+    NSString *serverName = [server name];
+    for (DockConnection *conn in dockConnections) {
+        id<IServerData> pending = [conn server];
+        if (pending == server) {
+            return YES;
+        }
+        if (serverName && [pending name] && [[pending name] isEqualToString:serverName]) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
 - (BOOL)application:(NSApplication *)sender openFile:(NSString *)filename
 {
     if ([[filename pathExtension] caseInsensitiveCompare:@"rdp"] == NSOrderedSame)

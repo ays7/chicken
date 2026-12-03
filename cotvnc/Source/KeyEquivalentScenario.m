@@ -142,6 +142,33 @@
 {  return [(KeyEquivalentEntry *)[mEquivalentToEntryMapping objectForKey: equivalent] menuItem];  }
 
 
+- (nullable NSMenuItem *)menuItemMatchingCanonicalCharacters:(NSString *)characters
+                                                   modifiers:(NSEventModifierFlags)modifiers
+{
+	NSEventModifierFlags targetMods = 0;
+	NSString *targetChars = [KeyEquivalent canonicalCharacters:characters
+	                                                 modifiers:modifiers
+	                                       normalizedModifiers:&targetMods];
+	if (!targetChars)
+		return nil;
+
+	for (KeyEquivalent *ke in mEquivalentToEntryMapping)
+	{
+		NSEventModifierFlags keMods = 0;
+		NSString *keChars = [KeyEquivalent canonicalCharacters:[ke characters]
+		                                             modifiers:[ke modifiers]
+		                                   normalizedModifiers:&keMods];
+		if (keChars && keMods == targetMods && [keChars isEqualToString:targetChars])
+		{
+			NSMenuItem *item = [(KeyEquivalentEntry *)[mEquivalentToEntryMapping objectForKey:ke] menuItem];
+			if (item)
+				return item;
+		}
+	}
+	return nil;
+}
+
+
 - (void)setEntry: (KeyEquivalentEntry *)entry forEquivalent: (KeyEquivalent *)equivalent
 {
 	[mEquivalentToEntryMapping setObject: entry forKey: equivalent];

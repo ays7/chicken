@@ -20,6 +20,8 @@
 //
 
 #import "ServerDataManager.h"
+#import "KeyEquivalent.h"
+#import "KeyEquivalentManager.h"
 #import "PrefController.h"
 #import "ServerFromPrefs.h"
 #import "ServerFromRendezvous.h"
@@ -845,6 +847,115 @@ static ServerDataManager* gInstance = nil;
     [[NSNotificationCenter defaultCenter] postNotificationName:NetworkScanStateChangeMsg
                                                         object:self
                                                       userInfo:info];
+}
+
+#pragma mark - Per-Connection Activation Shortcuts
+
+- (NSArray<id<IServerData>> *)serversMatchingShortcutCharacters:(NSString *)characters
+                                                       modifiers:(NSEventModifierFlags)modifiers
+                                                 excludingServer:(nullable id<IServerData>)excludedServer
+{
+    NSEventModifierFlags targetMods = 0;
+    NSString *targetChars = [KeyEquivalent canonicalCharacters:characters
+                                                     modifiers:modifiers
+                                           normalizedModifiers:&targetMods];
+    if (!targetChars || [targetChars length] == 0) {
+        return @[];
+    }
+
+    NSMutableArray<id<IServerData>> *matches = [NSMutableArray array];
+    for (NSString *name in [self sortedServerNames]) {
+        id<IServerData> s = [mServers objectForKey:name];
+        if (!s || s == excludedServer) {
+            continue;
+        }
+        if (![s respondsToSelector:@selector(shortcutEnabled)] || ![s shortcutEnabled]) {
+            continue;
+        }
+        NSString *sChars = [s shortcutCharacters];
+        if (!sChars || [sChars length] == 0) {
+            continue;
+        }
+        NSEventModifierFlags sMods = 0;
+        NSString *normSChars = [KeyEquivalent canonicalCharacters:sChars
+                                                        modifiers:[s shortcutModifiers]
+                                              normalizedModifiers:&sMods];
+        if (normSChars && sMods == targetMods && [normSChars isEqualToString:targetChars]) {
+            [matches addObject:s];
+        }
+    }
+    return matches;
+}
+
+- (BOOL)nextAvailableDefaultShortcutCharacters:(NSString * _Nullable * _Nonnull)outCharacters
+                                       modifiers:(NSEventModifierFlags *)outModifiers
+                                 excludingServer:(nullable id<IServerData>)excludedServer
+{
+    NSArray<NSString *> *digits = @[@"1", @"2", @"3", @"4", @"5", @"6", @"7", @"8", @"9", @"0"];
+    NSEventModifierFlags cmd = NSEventModifierFlagCommand;
+    KeyEquivalentManager *keyMgr = [KeyEquivalentManager defaultManager];
+
+    for (NSString *digit in digits) {
+        NSArray<id<IServerData>> *serverMatches = [self serversMatchingShortcutCharacters:digit
+                                                                                modifiers:cmd
+                                                                          excludingServer:excludedServer];
+        if ([serverMatches count] > 0) {
+            continue;
+        }
+        if ([keyMgr menuItemTitleConflictingWithCharacters:digit modifiers:cmd] != nil) {
+            continue;
+        }
+        *outCharacters = digit;
+        if (outModifiers) {
+            *outModifiers = cmd;
+        }
+        return YES;
+    }
+
+    *outCharacters = nil;
+    if (outModifiers) {
+        *outModifiers = 0;
+    }
+    return NO;
+}
+
+- (nullable NSString *)conflictDescriptionForServer:(id<IServerData>)server
+{
+    if (!server || ![server respondsToSelector:@selector(shortcutEnabled)] || ![server shortcutEnabled]) {
+        return nil;
+    }
+    NSString *chars = [server shortcutCharacters];
+    if (!chars || [chars length] == 0) {
+        return nil;
+    }
+    NSEventModifierFlags mods = [server shortcutModifiers];
+
+    NSArray<id<IServerData>> *serverConflicts = [self serversMatchingShortcutCharacters:chars
+                                                                              modifiers:mods
+                                                                        excludingServer:server];
+    NSString *menuConflict = [[KeyEquivalentManager defaultManager] menuItemTitleConflictingWithCharacters:chars
+                                                                                                 modifiers:mods];
+
+    if ([serverConflicts count] > 0 && menuConflict != nil) {
+        NSString *firstServer = [[serverConflicts firstObject] name] ?: @"";
+        return [NSString stringWithFormat:NSLocalizedString(@"ConnectionShortcutConflictBoth", nil),
+                                          firstServer, menuConflict];
+    }
+    if ([serverConflicts count] == 1) {
+        NSString *firstServer = [[serverConflicts firstObject] name] ?: @"";
+        return [NSString stringWithFormat:NSLocalizedString(@"ConnectionShortcutConflictServer", nil),
+                                          firstServer];
+    }
+    if ([serverConflicts count] > 1) {
+        NSString *firstServer = [[serverConflicts firstObject] name] ?: @"";
+        return [NSString stringWithFormat:NSLocalizedString(@"ConnectionShortcutConflictServers", nil),
+                                          firstServer, (unsigned long)([serverConflicts count] - 1)];
+    }
+    if (menuConflict != nil) {
+        return [NSString stringWithFormat:NSLocalizedString(@"ConnectionShortcutConflictMenu", nil),
+                                          menuConflict];
+    }
+    return nil;
 }
 
 @end

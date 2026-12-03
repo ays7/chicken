@@ -27,6 +27,7 @@
 }
 
 - (id)initWithServer:(id<IServerData>)server;
+- (id<IServerData>)server;
 
 - (void)connectionSucceeded:(id<RemoteConnection>)conn;
 - (void)connectionFailed;

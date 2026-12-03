@@ -9,6 +9,7 @@
 #import <Cocoa/Cocoa.h>
 
 @class DockConnection;
+@protocol IServerData;
 
 @interface AppDelegate : NSObject <NSApplicationDelegate, NSMenuItemValidation> {
     NSMutableArray      *dockConnections;
@@ -30,5 +31,6 @@
 - (NSMenu *)applicationDockMenu:(NSApplication *)sender;
 - (void)addDockConnection:(DockConnection *)conn;
 - (void)removeDockConnection:(DockConnection *)conn;
+- (BOOL)hasPendingDockConnectionForServer:(id<IServerData>)server;
 
 @end

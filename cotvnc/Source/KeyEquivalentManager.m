@@ -20,6 +20,7 @@
 // Scenarios
 NSString *kNonConnectionWindowFrontmostScenario = @"NonConnectionWindowFrontmostScenario";
 NSString *kConnectionWindowFrontmostScenario = @"ConnectionWindowFrontmostScenario";
+NSString * const KeyEquivalentsDidChangeNotification = @"KeyEquivalentsDidChangeNotification";
 
 
 @interface KeyEquivalentManager(Private)
@@ -299,6 +300,44 @@ NSString *kConnectionWindowFrontmostScenario = @"ConnectionWindowFrontmostScenar
 		return YES;
 	}
 	return NO;
+}
+
+- (nullable NSString *)menuItemTitleConflictingWithCharacters:(NSString *)characters
+                                                     modifiers:(NSEventModifierFlags)modifiers
+{
+	NSEventModifierFlags normMods = 0;
+	NSString *normChars = [KeyEquivalent canonicalCharacters:characters modifiers:modifiers normalizedModifiers:&normMods];
+	if (!normChars)
+		return nil;
+
+	NSArray<NSString *> *scenariosToCheck = @[
+		kNonConnectionWindowFrontmostScenario,
+		kConnectionWindowFrontmostScenario
+	];
+	for (NSString *scenarioName in scenariosToCheck)
+	{
+		KeyEquivalentScenario *scenario = [mScenarioDict objectForKey:scenarioName];
+		NSMenuItem *item = [scenario menuItemMatchingCanonicalCharacters:normChars modifiers:normMods];
+		if (item)
+		{
+			NSString *title = [item title];
+			if (title && [title length] > 0)
+				return title;
+		}
+	}
+	return nil;
+}
+
+- (BOOL)hasActiveMenuEquivalentForCharacters:(NSString *)characters
+                                   modifiers:(NSEventModifierFlags)modifiers
+{
+	if (!mCurrentScenario)
+		return NO;
+	NSEventModifierFlags normMods = 0;
+	NSString *normChars = [KeyEquivalent canonicalCharacters:characters modifiers:modifiers normalizedModifiers:&normMods];
+	if (!normChars)
+		return NO;
+	return ([mCurrentScenario menuItemMatchingCanonicalCharacters:normChars modifiers:normMods] != nil);
 }
 
 

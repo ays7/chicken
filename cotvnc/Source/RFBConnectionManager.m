@@ -22,6 +22,9 @@
 #import "AppDelegate.h"
 #import "CommandLineConnection.h"
 #import "ConnectionWaiter.h"
+#import "DockConnection.h"
+#import "KeyEquivalent.h"
+#import "KeyEquivalentManager.h"
 #import "ListenerController.h"
 #import "PersistentServer.h"
 #import "PrefController.h"
@@ -82,6 +85,17 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
 	// make sure our window is loaded
 	[self window];
 	[self setWindowFrameAutosaveName: @"login"];
+	
+	NSWindow *loginWindow = [self window];
+	NSSize minSz = [loginWindow minSize];
+	NSRect winFrame = [loginWindow frame];
+	if (winFrame.size.width < minSz.width || winFrame.size.height < minSz.height) {
+		CGFloat newW = MAX(winFrame.size.width, minSz.width);
+		CGFloat newH = MAX(winFrame.size.height, minSz.height);
+		winFrame.origin.y -= (newH - winFrame.size.height);
+		winFrame.size = NSMakeSize(newW, newH);
+		[loginWindow setFrame:winFrame display:NO];
+	}
 	
 	mDisplayGroups = NO;
 	mLaunchedByURL = NO;
@@ -338,6 +352,14 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
 	[nc addObserver: self
 		   selector: @selector(networkScanStateDidChange:)
 			   name: NetworkScanStateChangeMsg
+			 object: nil];
+	[nc addObserver: self
+		   selector: @selector(serverShortcutsDidChange:)
+			   name: ServerShortcutChangeMsg
+			 object: nil];
+	[nc addObserver: self
+		   selector: @selector(serverShortcutsDidChange:)
+			   name: KeyEquivalentsDidChangeNotification
 			 object: nil];
 	
 	// So we can tell when the serverList finished changing
@@ -597,7 +619,17 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
 {
 	if( serverList == aTableView )
 	{
-		return [mOrderedServerNames objectAtIndex:rowIndex];
+		NSString *name = [mOrderedServerNames objectAtIndex:rowIndex];
+		if ([[aTableColumn identifier] isEqualToString:@"shortcut"])
+		{
+			id<IServerData> server = [[ServerDataManager sharedInstance] getServerWithName:name];
+			if (server && [server respondsToSelector:@selector(shortcutEnabled)] && [server shortcutEnabled])
+			{
+				return [server shortcutDisplayString] ?: @"";
+			}
+			return @"";
+		}
+		return name;
 	}
 	else if( groupList == aTableView )
 	{
@@ -615,6 +647,10 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
 
 	if( serverList == aTableView )
 	{
+		if ([[tableColumn identifier] isEqualToString:@"shortcut"])
+		{
+			return NO;
+		}
 		id<IServerData> server = [[ServerDataManager sharedInstance] getServerWithName:[mOrderedServerNames objectAtIndex:row]];
 		
 		return [server doYouSupport:EDIT_NAME];
@@ -625,6 +661,44 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
 	}
 	
 	return NO;	
+}
+
+- (void)tableView:(NSTableView *)aTableView willDisplayCell:(id)aCell forTableColumn:(NSTableColumn *)aTableColumn row:(NSInteger)rowIndex
+{
+	if (aTableView != serverList || ![[aTableColumn identifier] isEqualToString:@"shortcut"]) {
+		return;
+	}
+	if (![aCell isKindOfClass:[NSTextFieldCell class]]) {
+		return;
+	}
+	NSTextFieldCell *textCell = (NSTextFieldCell *)aCell;
+	if (rowIndex < 0 || rowIndex >= (NSInteger)[mOrderedServerNames count]) {
+		return;
+	}
+	NSString *name = [mOrderedServerNames objectAtIndex:(NSUInteger)rowIndex];
+	id<IServerData> server = [[ServerDataManager sharedInstance] getServerWithName:name];
+	NSString *conflict = [[ServerDataManager sharedInstance] conflictDescriptionForServer:server];
+	if (conflict) {
+		[textCell setTextColor:[NSColor systemRedColor]];
+		[textCell setFont:[NSFont boldSystemFontOfSize:[NSFont smallSystemFontSize]]];
+	} else {
+		BOOL selected = (rowIndex == [aTableView selectedRow]);
+		[textCell setTextColor:(selected ? [NSColor alternateSelectedControlTextColor] : [NSColor secondaryLabelColor])];
+		[textCell setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
+	}
+}
+
+- (NSString *)tableView:(NSTableView *)aTableView toolTipForCell:(NSCell *)aCell rect:(NSRectPointer)rect tableColumn:(NSTableColumn *)aTableColumn row:(NSInteger)row mouseLocation:(NSPoint)mouseLocation
+{
+	if (aTableView != serverList || ![[aTableColumn identifier] isEqualToString:@"shortcut"]) {
+		return nil;
+	}
+	if (row < 0 || row >= (NSInteger)[mOrderedServerNames count]) {
+		return nil;
+	}
+	NSString *name = [mOrderedServerNames objectAtIndex:(NSUInteger)row];
+	id<IServerData> server = [[ServerDataManager sharedInstance] getServerWithName:name];
+	return [[ServerDataManager sharedInstance] conflictDescriptionForServer:server];
 }
 
 - (BOOL)tableView:(NSTableView *)aTableView shouldSelectRow:(int)row
@@ -752,6 +826,11 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
     return [[TouchBarController sharedController] makeTouchBar];
 }
 
+- (void)serverShortcutsDidChange:(NSNotification *)notification
+{
+	[serverList reloadData];
+}
+
 - (void)activateSession:(Session *)session
 {
     if (!session || ![session isConnected]) {
@@ -759,9 +838,91 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
     }
     NSWindow *targetWindow = [session window];
     if (targetWindow) {
+        if ([targetWindow isMiniaturized]) {
+            [targetWindow deminiaturize:nil];
+        }
         [targetWindow makeKeyAndOrderFront:nil];
         [NSApp activateIgnoringOtherApps:YES];
     }
+}
+
+- (void)activateOrConnectServer:(id<IServerData>)server
+{
+    if (!server) {
+        return;
+    }
+
+    NSString *serverName = [server name];
+    Session *activeSession = [[TouchBarController sharedController] activeSessionForServerName:serverName];
+    if (activeSession && [activeSession window]) {
+        [self activateSession:activeSession];
+        return;
+    }
+
+    if ([[self window] isVisible] && ![mServerCtrler isConnecting] && [self selectServerByName:serverName]) {
+        [self selectedHostChanged];
+        [mServerCtrler connectToServer:nil];
+        return;
+    }
+
+    AppDelegate *appDelegate = (AppDelegate *)[NSApp delegate];
+    if (![appDelegate hasPendingDockConnectionForServer:server]) {
+        DockConnection *conn = [[DockConnection alloc] initWithServer:server];
+        [appDelegate addDockConnection:conn];
+    }
+}
+
+- (BOOL)performConnectionShortcutWithEvent:(NSEvent *)event
+{
+    NSEventModifierFlags mods = 0;
+    NSString *chars = [KeyEquivalent canonicalCharactersForEvent:event normalizedModifiers:&mods];
+    if (![KeyEquivalent isAcceptableShortcutCharacters:chars modifiers:mods]) {
+        return NO;
+    }
+
+    NSArray<id<IServerData>> *matches = [[ServerDataManager sharedInstance] serversMatchingShortcutCharacters:chars
+                                                                                                  modifiers:mods
+                                                                                            excludingServer:nil];
+    if ([matches count] == 0) {
+        return NO;
+    }
+
+    if ([event isARepeat]) {
+        return YES;
+    }
+
+    id<IServerData> target = nil;
+    if ([matches count] == 1) {
+        target = [matches objectAtIndex:0];
+    } else {
+        NSWindow *keyWindow = [NSApp keyWindow];
+        NSUInteger currentMatchIdx = NSNotFound;
+        for (NSUInteger i = 0; i < [matches count]; i++) {
+            id<IServerData> candidate = [matches objectAtIndex:i];
+            Session *sess = [[TouchBarController sharedController] activeSessionForServerName:[candidate name]];
+            if (sess && [sess window] == keyWindow) {
+                currentMatchIdx = i;
+                break;
+            }
+        }
+        if (currentMatchIdx != NSNotFound) {
+            target = [matches objectAtIndex:(currentMatchIdx + 1) % [matches count]];
+        } else {
+            for (id<IServerData> candidate in matches) {
+                Session *sess = [[TouchBarController sharedController] activeSessionForServerName:[candidate name]];
+                if (sess && [sess window]) {
+                    target = candidate;
+                    break;
+                }
+            }
+            if (!target) {
+                target = [matches objectAtIndex:0];
+            }
+        }
+    }
+
+    [self activateOrConnectServer:target];
+    return YES;
 }
 
 - (void)connectToSavedServerByName:(NSString *)serverName

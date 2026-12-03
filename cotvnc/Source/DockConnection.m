@@ -36,6 +36,11 @@
     return self;
 }
 
+- (id<IServerData>)server
+{
+    return [waiter server];
+}
+
 - (void)connectionSucceeded:(id<RemoteConnection>)conn
 {
 	[[RFBConnectionManager sharedManager] successfulConnection:conn];

@@ -19,7 +19,7 @@
 // Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 //
 
-#import <Foundation/Foundation.h>
+#import <AppKit/AppKit.h>
 #import "IServerData.h"
 
 #define PORT_BASE 5900
@@ -48,6 +48,10 @@
     NSString  *_sshUser;
 
     int       _rdpAudioMode; // 0 = play locally, 1 = play on server, 2 = do not play
+
+    BOOL                 _shortcutEnabled;
+    NSString            *_shortcutCharacters;
+    NSEventModifierFlags _shortcutModifiers;
 }
 
 - (id)init;
@@ -101,5 +105,13 @@
 - (void)setSshTunnel:(BOOL)enable;
 
 - (void)copyServer: (id<IServerData>)server;
+
+- (BOOL)shortcutEnabled;
+- (void)setShortcutEnabled:(BOOL)enabled;
+- (NSString *)shortcutCharacters;
+- (void)setShortcutCharacters:(NSString *)characters;
+- (NSEventModifierFlags)shortcutModifiers;
+- (void)setShortcutModifiers:(NSEventModifierFlags)modifiers;
+- (NSString *)shortcutDisplayString;
 
 @end

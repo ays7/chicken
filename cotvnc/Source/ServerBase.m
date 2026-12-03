@@ -21,6 +21,7 @@
 
 #import "ServerFromPrefs.h"
 #import "IServerData.h"
+#import "KeyEquivalent.h"
 #import "ProfileManager.h"
 #import "ProfileDataManager.h"
 
@@ -51,6 +52,10 @@
         _remoteProtocol = RemoteProtocolVNC;
         _username = nil;
         _rdpAudioMode = 0;
+
+        _shortcutEnabled = NO;
+        _shortcutCharacters = nil;
+        _shortcutModifiers = 0;
 
         _viewOnly = NO;
         _profile = [[ProfileDataManager sharedInstance] defaultProfile];
@@ -409,6 +414,50 @@
     _rdpScaleFactor = scaleFactor;
 }
 
+- (BOOL)shortcutEnabled
+{
+    return _shortcutEnabled;
+}
+
+- (void)setShortcutEnabled:(BOOL)enabled
+{
+    _shortcutEnabled = enabled;
+}
+
+- (nullable NSString *)shortcutCharacters
+{
+    return _shortcutCharacters;
+}
+
+- (void)setShortcutCharacters:(nullable NSString *)characters
+{
+    if (characters && [characters length] > 0) {
+        _shortcutCharacters = [characters copy];
+    } else {
+        _shortcutCharacters = nil;
+    }
+}
+
+- (NSEventModifierFlags)shortcutModifiers
+{
+    return _shortcutModifiers;
+}
+
+- (void)setShortcutModifiers:(NSEventModifierFlags)modifiers
+{
+    _shortcutModifiers = modifiers & [KeyEquivalent relevantModifierMask];
+}
+
+- (NSString *)shortcutDisplayString
+{
+    if (!_shortcutCharacters || [_shortcutCharacters length] == 0) {
+        return @"";
+    }
+    KeyEquivalent *ke = [[KeyEquivalent alloc] initWithCharacters:_shortcutCharacters
+                                                        modifiers:_shortcutModifiers];
+    return [ke userString].string ?: @"";
+}
+
 - (void)copyServer: (id<IServerData>)server
 {
     [self setHost:[server host]];
@@ -438,6 +487,21 @@
     [self setProfile:[server profile]];
     if ([server respondsToSelector:@selector(rdpAudioMode)]) {
         _rdpAudioMode = [server rdpAudioMode];
+    }
+    if ([server respondsToSelector:@selector(shortcutEnabled)]) {
+        _shortcutEnabled = [server shortcutEnabled];
+    } else {
+        _shortcutEnabled = NO;
+    }
+    if ([server respondsToSelector:@selector(shortcutCharacters)]) {
+        [self setShortcutCharacters:[server shortcutCharacters]];
+    } else {
+        _shortcutCharacters = nil;
+    }
+    if ([server respondsToSelector:@selector(shortcutModifiers)]) {
+        [self setShortcutModifiers:[server shortcutModifiers]];
+    } else {
+        _shortcutModifiers = 0;
     }
 }
 

@@ -6,13 +6,14 @@
 //  Copyright (c) 2004 __MyCompanyName__. All rights reserved.
 //
 
-#import <Foundation/Foundation.h>
+#import <AppKit/AppKit.h>
 @class KeyEquivalentScenario, RFBView;
 
 
 // Scenarios
 extern NSString *kNonConnectionWindowFrontmostScenario;
 extern NSString *kConnectionWindowFrontmostScenario;
+extern NSString * const KeyEquivalentsDidChangeNotification;
 
 
 
@@ -44,6 +45,10 @@ extern NSString *kConnectionWindowFrontmostScenario;
 
 // Performing Key Equivalants
 - (BOOL)performEquivalentWithCharacters: (NSString *)characters modifiers: (unsigned int)modifiers;
+- (NSString *)menuItemTitleConflictingWithCharacters:(NSString *)characters
+                                            modifiers:(NSEventModifierFlags)modifiers;
+- (BOOL)hasActiveMenuEquivalentForCharacters:(NSString *)characters
+                                   modifiers:(NSEventModifierFlags)modifiers;
 
 // Obtaining the current RFBView
 - (RFBView *)keyRFBView;

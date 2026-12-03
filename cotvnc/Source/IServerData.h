@@ -19,7 +19,7 @@
 // Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 //
 
-#import <Foundation/Foundation.h>
+#import <AppKit/AppKit.h>
 
 /** Implementers of IServerData will send this notification when a property has changed */
 #define ServerChangeMsg @"ServerChangeMsg"
@@ -94,5 +94,12 @@ typedef NS_ENUM(NSInteger, RemoteProtocol) {
 - (void)setRememberPassword: (BOOL)rememberPassword;
 - (int)rdpAudioMode;
 - (void)setRdpAudioMode:(int)mode;
+- (BOOL)shortcutEnabled;
+- (void)setShortcutEnabled:(BOOL)enabled;
+- (NSString *)shortcutCharacters;
+- (void)setShortcutCharacters:(NSString *)characters;
+- (NSEventModifierFlags)shortcutModifiers;
+- (void)setShortcutModifiers:(NSEventModifierFlags)modifiers;
+- (NSString *)shortcutDisplayString;
 
 @end

@@ -21,6 +21,7 @@
 
 
 #import <Cocoa/Cocoa.h>
+#import "ConnectionShortcutRecorderView.h"
 #import "ConnectionWaiter.h"
 
 @protocol IServerData;
@@ -30,7 +31,7 @@
 @class ServerBase;
 
 @interface ServerDataViewController : NSWindowController
-                                            <ConnectionWaiterDelegate, NSControlTextEditingDelegate>
+                                            <ConnectionWaiterDelegate, NSControlTextEditingDelegate, ConnectionShortcutRecorderDelegate>
 {
     IBOutlet __weak NSSegmentedControl *protocolControl;
     IBOutlet __weak NSTextField *protocolLabel;
@@ -57,6 +58,9 @@
     IBOutlet __weak NSButton *useSshTunnel;
     IBOutlet __weak NSTextField *sshHost;
     IBOutlet __weak NSTextField *sshHostLabel;
+    IBOutlet __weak NSButton *useShortcut;
+    IBOutlet __weak ConnectionShortcutRecorderView *shortcutRecorder;
+    IBOutlet __weak NSTextField *shortcutConflictLabel;
 
 	IBOutlet __weak NSBox *box;
 	IBOutlet __weak NSButton *connectBtn;
@@ -94,6 +98,7 @@
 - (IBAction)rdpScaleChanged:(id)sender;
 - (IBAction)useSshTunnelChanged:(id)sender;
 - (IBAction)sshHostChanged:(id)sender;
+- (IBAction)useShortcutChanged:(id)sender;
 - (IBAction)connectToServer:(id)sender;
 - (IBAction)addServerChanged:(id)sender;
 
@@ -117,5 +122,6 @@
 
 - (void)setSaveCheckboxIsVisible:(BOOL)visible;
 - (void)setSuperController:(RFBConnectionManager *)aSuperController;
+- (BOOL)isConnecting;
 
 @end

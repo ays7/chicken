@@ -161,6 +161,7 @@ static KeyEquivalentPrefsController *sharedController = nil;
 	[[KeyEquivalentManager defaultManager] restoreDefaults];
 	[self changeSelectedScenario: nil];
 	[self updateKeyEquivalentsInMenusIfNeeded];
+	[[NSNotificationCenter defaultCenter] postNotificationName:KeyEquivalentsDidChangeNotification object:nil];
 }
 
 
@@ -354,6 +355,7 @@ static KeyEquivalentPrefsController *sharedController = nil;
 	[(NSMutableDictionary *)selectedItem setObject: keyEquivalentDisplayString forKey: @"keyEquivalent"];
 	[(NSMutableDictionary *)selectedItem setObject: entry forKey: @"entry"];
 	[mOutlineView reloadItem: selectedItem];
+	[[NSNotificationCenter defaultCenter] postNotificationName:KeyEquivalentsDidChangeNotification object:nil];
 }
 
 

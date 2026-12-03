@@ -34,6 +34,8 @@ Chicken Fork has undergone significant modernization to enhance stability, displ
 * **Lightweight & Native Cocoa UI**: Built specifically for macOS, using native Cocoa controls for quick start times and minimal memory footprint.
 * **Secure SSH Tunneling**: Easily establish secure connections to remote hosts through built-in SSH tunneling.
 * **Fullscreen Mode**: Supports native macOS fullscreen mode for immersive remote management.
+* **Full-Screen Session Bar HUD**: Optional collapsible, touch-friendly floating bar for switching active full-screen Spaces, launching saved connections, or exiting full screen.
+* **Per-Connection Activation Shortcuts**: Assign optional per-server keyboard shortcuts (auto-picking `⌘1`–`⌘9`, `⌘0` or any custom combo) in the Connections window with live conflict highlighting to switch to open sessions or launch connections instantly—even from inside active full-screen VNC and RDP sessions.
 * **Multi-Connection Profile Manager**: Store and manage profiles for multiple servers, including keyboard profiles, color depth settings, and connection behaviors.
 
 ---

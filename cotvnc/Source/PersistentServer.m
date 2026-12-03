@@ -19,6 +19,7 @@
 
 #import "PersistentServer.h"
 #import "KeyChain.h"
+#import "KeyEquivalent.h"
 #import "Profile.h"
 #import "ProfileDataManager.h"
 #import "ServerDataManager.h"
@@ -58,6 +59,18 @@
         _sshHost = [dict objectForKey:@"sshHost"];
         _sshPort = (in_port_t)[[dict objectForKey:@"sshPort"] intValue];
         _sshUser = [dict objectForKey:@"sshUser"];
+
+        _shortcutEnabled = [[dict objectForKey:@"shortcutEnabled"] boolValue];
+        NSString *scChars = [dict objectForKey:@"shortcutCharacters"];
+        NSEventModifierFlags scMods = (NSEventModifierFlags)[[dict objectForKey:@"shortcutModifiers"] unsignedIntegerValue];
+        NSEventModifierFlags normMods = 0;
+        NSString *normChars = [KeyEquivalent canonicalCharacters:scChars
+                                                       modifiers:scMods
+                                             normalizedModifiers:&normMods];
+        if (normChars && [normChars length] > 0) {
+            _shortcutCharacters = [normChars copy];
+            _shortcutModifiers = normMods;
+        }
     }
     return self;
 }
@@ -87,6 +100,12 @@
     [propertyDict setObject:[NSNumber numberWithInteger:_remoteProtocol] forKey:@"remoteProtocol"];
     if (_username) {
         [propertyDict setObject:_username forKey:@"username"];
+    }
+    [propertyDict setObject:[NSNumber numberWithBool:_shortcutEnabled] forKey:@"shortcutEnabled"];
+    if (_shortcutCharacters && [_shortcutCharacters length] > 0) {
+        [propertyDict setObject:_shortcutCharacters forKey:@"shortcutCharacters"];
+        [propertyDict setObject:[NSNumber numberWithUnsignedInteger:(NSUInteger)_shortcutModifiers]
+                         forKey:@"shortcutModifiers"];
     }
 
     return propertyDict;

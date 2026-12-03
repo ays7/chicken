@@ -16,6 +16,15 @@
     NSEventModifierFlags mModifiers;
 }
 
++ (NSEventModifierFlags)relevantModifierMask;
++ (NSString *)canonicalCharacters:(NSString *)characters
+                        modifiers:(NSEventModifierFlags)modifiers
+              normalizedModifiers:(NSEventModifierFlags *)outModifiers;
++ (NSString *)canonicalCharactersForEvent:(NSEvent *)event
+                        normalizedModifiers:(NSEventModifierFlags *)outModifiers;
++ (BOOL)isAcceptableShortcutCharacters:(NSString *)characters
+                             modifiers:(NSEventModifierFlags)modifiers;
+
 - (id)initWithCharacters: (NSString *)characters modifiers: (NSEventModifierFlags)modifiers;
 - (BOOL)isEqualToKeyEquivalent: (KeyEquivalent *)anObject;
 - (NSString *)characters;

@@ -20,6 +20,93 @@ typedef unsigned int NSUInteger;
 
 @implementation KeyEquivalent
 
++ (NSEventModifierFlags)relevantModifierMask
+{
+	return NSEventModifierFlagCommand | NSEventModifierFlagOption | NSEventModifierFlagControl | NSEventModifierFlagShift;
+}
+
++ (nullable NSString *)canonicalCharacters:(nullable NSString *)characters
+                               modifiers:(NSEventModifierFlags)modifiers
+                     normalizedModifiers:(nullable NSEventModifierFlags *)outModifiers
+{
+	if (!characters || [characters length] == 0)
+	{
+		if (outModifiers)
+			*outModifiers = 0;
+		return nil;
+	}
+
+	NSEventModifierFlags normalizedMods = modifiers & [self relevantModifierMask];
+	NSString *normalizedChars = characters;
+
+	if ([normalizedChars rangeOfCharacterFromSet:[NSCharacterSet uppercaseLetterCharacterSet]].location != NSNotFound)
+	{
+		normalizedMods |= NSEventModifierFlagShift;
+		normalizedChars = [normalizedChars lowercaseString];
+	}
+
+	if (outModifiers)
+		*outModifiers = normalizedMods;
+	return normalizedChars;
+}
+
++ (nullable NSString *)canonicalCharactersForEvent:(NSEvent *)event
+                               normalizedModifiers:(nullable NSEventModifierFlags *)outModifiers
+{
+	if (!event)
+	{
+		if (outModifiers)
+			*outModifiers = 0;
+		return nil;
+	}
+
+	NSEventModifierFlags mods = [event modifierFlags] & [self relevantModifierMask];
+	NSString *chars = [event charactersIgnoringModifiers];
+
+	if (mods & NSEventModifierFlagShift)
+	{
+		if (@available(macOS 10.15, *))
+		{
+			NSString *unshifted = [event charactersByApplyingModifiers:0];
+			if (unshifted && [unshifted length] > 0)
+				chars = unshifted;
+		}
+	}
+
+	return [self canonicalCharacters:chars modifiers:mods normalizedModifiers:outModifiers];
+}
+
++ (BOOL)isAcceptableShortcutCharacters:(nullable NSString *)characters
+                             modifiers:(NSEventModifierFlags)modifiers
+{
+	NSEventModifierFlags normMods = 0;
+	NSString *normChars = [self canonicalCharacters:characters modifiers:modifiers normalizedModifiers:&normMods];
+	if (!normChars || [normChars length] == 0)
+		return NO;
+
+	unichar c = [normChars characterAtIndex:0];
+	BOOL hasPrimaryModifier = (normMods & (NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption)) != 0;
+
+	if (!hasPrimaryModifier)
+	{
+		if ([normChars length] == 1 && c >= NSF1FunctionKey && c <= NSF15FunctionKey)
+			return YES;
+		return NO;
+	}
+
+	if ([normChars length] == 1)
+	{
+		if (c == kEscapeCharCode || c == kBackspaceCharCode || c == 0x08 ||
+			c == NSDeleteFunctionKey || c == kReturnCharCode || c == kEnterCharCode ||
+			c == kTabCharCode)
+		{
+			return NO;
+		}
+	}
+
+	return YES;
+}
+
 - (id)initWithCharacters: (NSString *)characters modifiers: (NSEventModifierFlags)modifiers
 {
 	if ( self = [super init] )

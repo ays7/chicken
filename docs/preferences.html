@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Chicken Fork Preferences: performance sliders, fullscreen auto-scroll speed, custom keyboard shortcuts, and diagnostic logging levels." />
+  <meta name="description" content="Chicken Fork Preferences: performance sliders, full-screen session bar, custom keyboard shortcuts, and diagnostic logging levels." />
   <link rel="canonical" href="https://ays7.github.io/chicken/preferences.html" />
   <meta property="og:title" content="Chicken Fork &mdash; Preferences" />
   <meta property="og:url" content="https://ays7.github.io/chicken/preferences.html" />
@@ -109,16 +109,12 @@
         <span>Fullscreen Preferences</span>
       </div>
       <div class="ui-card-row">
-        <span class="ui-card-label">Autoscroll Speed</span>
-        <p class="ui-card-desc">When connected to a remote display larger than your physical Mac monitor, moving your mouse to the edge of the screen causes the viewport to pan. This slider adjusts the panning velocity.</p>
+        <span class="ui-card-label">Show session switcher bar in full-screen mode</span>
+        <p class="ui-card-desc">Toggles the floating, touch-friendly Full-Screen Session Bar HUD for switching between active sessions, launching saved connections, opening the Connections window, or exiting full screen. You can also toggle it from <strong>Window &rarr; Full-Screen Session Bar</strong>.</p>
       </div>
       <div class="ui-card-row">
-        <span class="ui-card-label">Display Scrollbars While in Fullscreen</span>
-        <p class="ui-card-desc">Controls whether explicit vertical and horizontal scrollbars remain visible while in fullscreen mode.</p>
-      </div>
-      <div class="ui-card-row">
-        <span class="ui-card-label">Display Warning Before Entering Fullscreen</span>
-        <p class="ui-card-desc">By default, Chicken Fork displays a reminder showing the keyboard shortcut to exit fullscreen. If you are familiar with the exit shortcut (<kbd>⌘</kbd> + <kbd>⌥</kbd> + <kbd>⌃</kbd> + <kbd>`</kbd>), you can disable this dialog.</p>
+        <span class="ui-card-label">Automatically collapse bar when idle</span>
+        <p class="ui-card-desc">Automatically collapses the Full-Screen Session Bar into a compact status pill after a few seconds of inactivity. You can also pin or unpin the bar directly from its pin button.</p>
       </div>
     </div>
 
@@ -128,11 +124,10 @@
       </div>
       <div class="ui-card-row">
         <span class="ui-card-label">Scenario-Based Key Mappings</span>
-        <p class="ui-card-desc">Because remote sessions capture keystrokes, Chicken Fork organizes keyboard shortcuts into three distinct window scenarios:</p>
+        <p class="ui-card-desc">Because remote sessions capture keystrokes, Chicken Fork organizes menu keyboard shortcuts into two window scenarios:</p>
         <ul style="margin: 0.35rem 0 0 1.25rem; font-size: 0.9rem; color: var(--text-secondary);">
           <li><strong>Non-Connection Window</strong>: Standard macOS shortcuts when managing bookmarks or preferences.</li>
-          <li><strong>Windowed Connection</strong>: Active when a remote session is running inside a regular window.</li>
-          <li><strong>Fullscreen Connection</strong>: Active when a remote session occupies a macOS fullscreen space.</li>
+          <li><strong>Windowed Connection</strong>: Active when a remote session window or full-screen Space is frontmost.</li>
         </ul>
       </div>
       <div class="ui-card-row">
@@ -140,8 +135,12 @@
         <p class="ui-card-desc">Select the desired scenario from the popup menu, locate the command in the table, double-click its <strong>Shortcut</strong> cell, and press your desired key combination. To remove a shortcut, press <kbd>Space</kbd>.</p>
       </div>
       <div class="ui-card-row">
+        <span class="ui-card-label">Per-Connection Activation Shortcuts</span>
+        <p class="ui-card-desc">Per-server activation shortcuts (auto-picking <kbd>⌘1</kbd>&ndash;<kbd>⌘9</kbd>, <kbd>⌘0</kbd> when enabled, or any custom combination) are configured in the <a href="getting-started.html">Connection Window</a>. They work across both non-connection windows and active or full-screen sessions, and highlight conflicts against menu shortcuts configured here. <strong>Fit to Window</strong> and <strong>Actual Size (1:1)</strong> no longer reserve <kbd>⌘9</kbd> / <kbd>⌘0</kbd> by default, though custom shortcuts can still be assigned to them in this table.</p>
+      </div>
+      <div class="ui-card-row">
         <span class="ui-card-label">Restore Defaults</span>
-        <p class="ui-card-desc">Restores the default keyboard configuration across all three scenarios.</p>
+        <p class="ui-card-desc">Restores the default menu keyboard configuration across both scenarios.</p>
       </div>
     </div>
 

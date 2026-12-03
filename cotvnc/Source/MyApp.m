@@ -7,13 +7,46 @@
 //
 
 #import "MyApp.h"
+#import "ConnectionShortcutRecorderView.h"
 #import "EventFilter.h"
+#import "KeyEquivalent.h"
 #import "KeyEquivalentManager.h"
+#import "KeyEquivalentTextView.h"
 #import "RFBConnection.h"
+#import "RFBConnectionManager.h"
 #import "RFBView.h"
 
 
 @implementation MyApp
+
+- (BOOL)isRecordingShortcutInKeyWindow
+{
+	NSResponder *fr = [[self keyWindow] firstResponder];
+	if ([fr isKindOfClass:[ConnectionShortcutRecorderView class]] &&
+		[(ConnectionShortcutRecorderView *)fr isRecording])
+	{
+		return YES;
+	}
+	if ([fr isKindOfClass:[KeyEquivalentTextView class]])
+	{
+		return YES;
+	}
+	return NO;
+}
+
+- (BOOL)isModalOrSheetActive
+{
+	if ([self modalWindow] != nil)
+	{
+		return YES;
+	}
+	NSWindow *keyWin = [self keyWindow];
+	if (keyWin && [keyWin isSheet])
+	{
+		return YES;
+	}
+	return NO;
+}
 
 - (void)sendEvent:(NSEvent *)anEvent
 {
@@ -33,21 +66,21 @@
 		RFBViewClass = [RFBView class];
 	}
 
-	// if the frontmost window isn't a VNC connection, let's just skip all this and let things
-	// proceed normally.  Note that if we add new scenarios at some point, we might need to 
-	// change this.
+	static NSString *lastCharacters = nil;
+	static int32_t lastSwallowedKeyCode = -1;
+
+	NSEventType eventType = [anEvent type];
 	KeyEquivalentManager *keyManager = [KeyEquivalentManager defaultManager];
 	NSString *currentScenario = [keyManager currentScenarioName];
+
 	if ( currentScenario && ! [currentScenario isEqualToString: kNonConnectionWindowFrontmostScenario] )
 	{
 		// we only care about keyboard events.  flagsChanged events get passed fine, so we'll 
 		// let them be handled normally.
-		NSEventType eventType = [anEvent type];
         if ( NSEventTypeKeyDown == eventType || NSEventTypeKeyUp == eventType )
 		{
-			RFBView *rfbView = [keyManager keyRFBView];;
+			RFBView *rfbView = [keyManager keyRFBView];
 			NSParameterAssert( rfbView != nil );
-			static NSString *lastCharacters = nil;
 			NSString *characters = [anEvent charactersIgnoringModifiers];
 			
 			// if it's an NSKeyDown, we either treat it as a key equivalent, or pass it to 
@@ -57,9 +90,13 @@
 				unsigned int modifiers = [anEvent modifierFlags] & 0xFFFF0000;
 				
 				lastCharacters = nil;
-				if ( [keyManager performEquivalentWithCharacters: characters modifiers: modifiers] )
+				lastSwallowedKeyCode = -1;
+				if ( [keyManager performEquivalentWithCharacters: characters modifiers: modifiers] ||
+					 (![self isModalOrSheetActive] &&
+					  [[RFBConnectionManager sharedManager] performConnectionShortcutWithEvent:anEvent]) )
 				{
 					lastCharacters = characters;
+					lastSwallowedKeyCode = (int32_t)[anEvent keyCode];
 					id<RemoteConnection> delegate = [rfbView delegate];
 					[[delegate eventFilter] clearAllEmulationStates];
 				}
@@ -71,9 +108,11 @@
 			
 			// if it's an NSKeyUp that corresponds to a key equivalent, we dump it - it's 
 			// already been handled.
-			else if ( lastCharacters && [lastCharacters isEqualToString: characters] )
+			else if ( (lastSwallowedKeyCode != -1 && (int32_t)[anEvent keyCode] == lastSwallowedKeyCode) ||
+					  (lastCharacters && [lastCharacters isEqualToString: characters]) )
 			{
 				lastCharacters = nil;
+				lastSwallowedKeyCode = -1;
 				return;
 			}
 			
@@ -82,6 +121,29 @@
 			{
 				[rfbView keyUp: anEvent];
 			}
+			return;
+		}
+	}
+	else if ( NSEventTypeKeyDown == eventType )
+	{
+		if ( ![self isRecordingShortcutInKeyWindow] && ![self isModalOrSheetActive] )
+		{
+			NSEventModifierFlags normMods = 0;
+			NSString *normChars = [KeyEquivalent canonicalCharactersForEvent:anEvent normalizedModifiers:&normMods];
+			if ( [KeyEquivalent isAcceptableShortcutCharacters:normChars modifiers:normMods] &&
+				 ![keyManager hasActiveMenuEquivalentForCharacters:normChars modifiers:normMods] &&
+				 [[RFBConnectionManager sharedManager] performConnectionShortcutWithEvent:anEvent] )
+			{
+				lastSwallowedKeyCode = (int32_t)[anEvent keyCode];
+				return;
+			}
+		}
+	}
+	else if ( NSEventTypeKeyUp == eventType )
+	{
+		if ( lastSwallowedKeyCode != -1 && (int32_t)[anEvent keyCode] == lastSwallowedKeyCode )
+		{
+			lastSwallowedKeyCode = -1;
 			return;
 		}
 	}

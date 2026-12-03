@@ -28,6 +28,8 @@
 // Accessing Key Equivalents
 - (KeyEquivalentEntry *)entryForKeyEquivalent: (KeyEquivalent *)equivalent;
 - (NSMenuItem *)menuItemForKeyEquivalent: (KeyEquivalent *)equivalent;
+- (NSMenuItem *)menuItemMatchingCanonicalCharacters:(NSString *)characters
+                                          modifiers:(NSEventModifierFlags)modifiers;
 - (void)setEntry: (KeyEquivalentEntry *)entry forEquivalent: (KeyEquivalent *)equivalent;
 - (KeyEquivalent *)keyEquivalentForMenuItem: (NSMenuItem *)menuItem;
 - (void)removeEntry: (KeyEquivalentEntry *)entry;

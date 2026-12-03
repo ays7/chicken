@@ -24,6 +24,7 @@
 #import "AppDelegate.h"
 #import "ConnectionWaiter.h"
 #import "IServerData.h"
+#import "KeyEquivalentManager.h"
 #import "ProfileDataManager.h"
 #import "ProfileManager.h"
 #import "RFBConnectionManager.h"
@@ -59,10 +60,29 @@
 		
 		[self loadProfileIntoView];
 		
-		[[NSNotificationCenter defaultCenter] addObserver:self
-												 selector:@selector(updateProfileView:)
-													 name:ProfileListChangeMsg
-												   object:(id)[ProfileDataManager sharedInstance]];
+		[shortcutRecorder setDelegate:self];
+		[useShortcut setTitle:NSLocalizedString(@"ConnectionShortcutLabel", nil)];
+		[useShortcut setToolTip:NSLocalizedString(@"ConnectionShortcutTooltip", nil)];
+		[shortcutConflictLabel setHidden:YES];
+		[shortcutConflictLabel setStringValue:@""];
+		
+		NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
+		[nc addObserver:self
+		       selector:@selector(updateProfileView:)
+		           name:ProfileListChangeMsg
+		         object:(id)[ProfileDataManager sharedInstance]];
+		[nc addObserver:self
+		       selector:@selector(shortcutEnvironmentChanged:)
+		           name:ServerShortcutChangeMsg
+		         object:nil];
+		[nc addObserver:self
+		       selector:@selector(shortcutEnvironmentChanged:)
+		           name:ServerListChangeMsg
+		         object:nil];
+		[nc addObserver:self
+		       selector:@selector(shortcutEnvironmentChanged:)
+		           name:KeyEquivalentsDidChangeNotification
+		         object:nil];
 	}
 	
 	return self;
@@ -136,23 +156,26 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
 
     NSRect f;
 #define SET_POS(v, yVal) do { if (v) { f = [v frame]; f.origin.y = (yVal); [v setFrame:f]; } } while(0)
-    SET_POS(username, isRDP ? 307 : 275);
-    SET_POS(usernameLabel, isRDP ? 309 : 277);
-    SET_POS(password, isRDP ? 277 : 245);
-    SET_POS(passwordLabel, isRDP ? 280 : 248);
-    SET_POS(rememberPwd, isRDP ? 253 : 221);
-    SET_POS(profilePopup, isRDP ? 223 : 191);
-    SET_POS(profileLabel, isRDP ? 230 : 198);
-    SET_POS(viewOnly, isRDP ? 191 : 159);
-    SET_POS(shared, 138);
-    SET_POS(fullscreen, isRDP ? 170 : 117);
-    SET_POS(useAllScreens, 148);
-    SET_POS(useRetina, 126);
-    SET_POS(rdpScaleLabel, 104);
-    SET_POS(rdpScalePopup, 101);
-    SET_POS(useSshTunnel, isRDP ? 78 : 92);
-    SET_POS(sshHost, isRDP ? 52 : 64);
-    SET_POS(sshHostLabel, isRDP ? 57 : 69);
+    SET_POS(username, isRDP ? 353 : 321);
+    SET_POS(usernameLabel, isRDP ? 355 : 323);
+    SET_POS(password, isRDP ? 323 : 291);
+    SET_POS(passwordLabel, isRDP ? 326 : 294);
+    SET_POS(rememberPwd, isRDP ? 299 : 267);
+    SET_POS(profilePopup, isRDP ? 269 : 237);
+    SET_POS(profileLabel, isRDP ? 276 : 244);
+    SET_POS(viewOnly, isRDP ? 237 : 205);
+    SET_POS(shared, 184);
+    SET_POS(fullscreen, isRDP ? 216 : 163);
+    SET_POS(useAllScreens, 194);
+    SET_POS(useRetina, 172);
+    SET_POS(rdpScaleLabel, 150);
+    SET_POS(rdpScalePopup, 147);
+    SET_POS(useSshTunnel, isRDP ? 124 : 138);
+    SET_POS(sshHost, isRDP ? 98 : 110);
+    SET_POS(sshHostLabel, isRDP ? 103 : 115);
+    SET_POS(useShortcut, 72);
+    SET_POS(shortcutRecorder, 70);
+    SET_POS(shortcutConflictLabel, 52);
 #undef SET_POS
 
     [hostName setNextKeyView: isRDP ? username : display];
@@ -179,8 +202,10 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
     } else {
         [fullscreen setNextKeyView: useSshTunnel];
     }
-    [useSshTunnel setNextKeyView: [useSshTunnel state] ? sshHost : connectBtn];
-    [sshHost setNextKeyView: connectBtn];
+    [useSshTunnel setNextKeyView: [useSshTunnel state] ? sshHost : useShortcut];
+    [sshHost setNextKeyView: useShortcut];
+    [useShortcut setNextKeyView: [useShortcut state] ? (NSView *)shortcutRecorder : (NSView *)connectBtn];
+    [shortcutRecorder setNextKeyView: connectBtn];
 }
 
 - (void)updateView:(id)notification
@@ -293,6 +318,14 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
         [rdpScaleLabel setEnabled:(proto == RemoteProtocolRDP && [mServer useRetina])];
         [rdpScalePopup setEnabled:(proto == RemoteProtocolRDP && [mServer useRetina])];
 
+        BOOL canConfigureShortcut = removedSaveCheckbox || ([save state] == NSControlStateValueOn);
+        BOOL scEnabled = [mServer shortcutEnabled];
+        [useShortcut setState:(scEnabled ? NSControlStateValueOn : NSControlStateValueOff)];
+        [useShortcut setEnabled:canConfigureShortcut];
+        [shortcutRecorder setShortcutCharacters:[mServer shortcutCharacters] modifiers:[mServer shortcutModifiers]];
+        [shortcutRecorder setEnabled:(canConfigureShortcut && scEnabled)];
+        [self refreshShortcutConflictState];
+
     }
 	else
 	{
@@ -312,6 +345,8 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
 		[connectBtn setEnabled: NO];
         [useSshTunnel setEnabled: NO];
         [sshHost setEnabled: NO];
+        [useShortcut setEnabled: NO];
+        [shortcutRecorder setEnabled: NO];
 
         [username setStringValue:@""];
 		[hostName setStringValue:@""];
@@ -327,10 +362,43 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
 		[viewOnly setIntValue:0];
         [useSshTunnel setIntValue:0];
         [sshHost setStringValue:@""];
+        [useShortcut setState:NSControlStateValueOff];
+        [shortcutRecorder setShortcutCharacters:nil modifiers:0];
+        [shortcutRecorder setHasConflict:NO];
+        [shortcutConflictLabel setHidden:YES];
+        [shortcutConflictLabel setStringValue:@""];
 		[self setProfilePopupToProfile: nil];
 
         [displayDescription setStringValue:@""];
 	}
+}
+
+- (void)shortcutEnvironmentChanged:(NSNotification *)notification
+{
+    [self refreshShortcutConflictState];
+}
+
+- (void)refreshShortcutConflictState
+{
+    if (!mServer) {
+        [shortcutRecorder setHasConflict:NO];
+        [shortcutConflictLabel setHidden:YES];
+        [shortcutConflictLabel setStringValue:@""];
+        return;
+    }
+
+    NSString *conflict = [[ServerDataManager sharedInstance] conflictDescriptionForServer:mServer];
+    [shortcutRecorder setHasConflict:(conflict != nil)];
+    if (conflict) {
+        [shortcutConflictLabel setStringValue:conflict];
+        [shortcutConflictLabel setToolTip:conflict];
+        [shortcutConflictLabel setHidden:NO];
+        [shortcutRecorder setToolTip:conflict];
+    } else {
+        [shortcutConflictLabel setHidden:YES];
+        [shortcutConflictLabel setStringValue:@""];
+        [shortcutRecorder setToolTip:NSLocalizedString(@"ConnectionShortcutTooltip", nil)];
+    }
 }
 
 
@@ -628,6 +696,7 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
     [mServer setSshTunnel:[sender state]];
     [sshHost setEnabled:[sender state]];
     [sshHost setStringValue:[sender state] ? [mServer sshString] : @""];
+    [useSshTunnel setNextKeyView:[sender state] ? sshHost : useShortcut];
 }
 
 - (IBAction)sshHostChanged:(id)sender
@@ -635,13 +704,71 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
     [mServer setSshString:[sender stringValue]];
 }
 
+- (IBAction)useShortcutChanged:(id)sender
+{
+    if (!mServer) {
+        return;
+    }
+
+    BOOL enabled = ([sender state] == NSControlStateValueOn);
+    [mServer setShortcutEnabled:enabled];
+
+    BOOL shouldStartRecording = NO;
+    if (enabled && (![mServer shortcutCharacters] || [[mServer shortcutCharacters] length] == 0)) {
+        NSString *pickedChars = nil;
+        NSEventModifierFlags pickedMods = 0;
+        if ([[ServerDataManager sharedInstance] nextAvailableDefaultShortcutCharacters:&pickedChars
+                                                                           modifiers:&pickedMods
+                                                                     excludingServer:mServer]) {
+            [mServer setShortcutCharacters:pickedChars];
+            [mServer setShortcutModifiers:pickedMods];
+        } else {
+            shouldStartRecording = YES;
+        }
+    }
+
+    [shortcutRecorder setShortcutCharacters:[mServer shortcutCharacters] modifiers:[mServer shortcutModifiers]];
+    [shortcutRecorder setEnabled:enabled];
+    [useShortcut setNextKeyView:enabled ? (NSView *)shortcutRecorder : (NSView *)connectBtn];
+
+    if (!enabled) {
+        [shortcutRecorder stopRecording];
+    } else if (shouldStartRecording) {
+        [shortcutRecorder startRecording];
+    }
+
+    [[ServerDataManager sharedInstance] save];
+    [[NSNotificationCenter defaultCenter] postNotificationName:ServerShortcutChangeMsg object:mServer];
+    [self refreshShortcutConflictState];
+}
+
+- (void)shortcutRecorderDidChange:(ConnectionShortcutRecorderView *)recorder
+{
+    if (!mServer) {
+        return;
+    }
+    [mServer setShortcutCharacters:recorder.shortcutCharacters];
+    [mServer setShortcutModifiers:recorder.shortcutModifiers];
+    [[ServerDataManager sharedInstance] save];
+    [[NSNotificationCenter defaultCenter] postNotificationName:ServerShortcutChangeMsg object:mServer];
+    [self refreshShortcutConflictState];
+}
+
 - (IBAction)addServerChanged:(id)sender
 {
     if ([sender state]) {
         [rememberPwd setEnabled:YES];
+        [useShortcut setEnabled:YES];
+        [shortcutRecorder setEnabled:[mServer shortcutEnabled]];
     } else {
         [rememberPwd setState:NSControlStateValueOff];
         [rememberPwd setEnabled:NO];
+        [mServer setShortcutEnabled:NO];
+        [useShortcut setState:NSControlStateValueOff];
+        [useShortcut setEnabled:NO];
+        [shortcutRecorder stopRecording];
+        [shortcutRecorder setEnabled:NO];
+        [self refreshShortcutConflictState];
     }
 }
 
@@ -774,7 +901,15 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
     [rdpScalePopup setEnabled: NO];
     [useSshTunnel setEnabled: NO];
     [sshHost setEnabled: NO];
+    [shortcutRecorder stopRecording];
+    [useShortcut setEnabled: NO];
+    [shortcutRecorder setEnabled: NO];
     [superController setControlsEnabled: NO];
+}
+
+- (BOOL)isConnecting
+{
+    return connectionWaiter != nil;
 }
 
 - (void)windowClose:(id)notification

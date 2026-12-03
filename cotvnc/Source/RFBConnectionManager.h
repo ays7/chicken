@@ -97,6 +97,8 @@
 - (NSArray *)sessions;
 - (void)activateSession:(Session *)session;
 - (void)connectToSavedServerByName:(NSString *)serverName;
+- (void)activateOrConnectServer:(id<IServerData>)server;
+- (BOOL)performConnectionShortcutWithEvent:(NSEvent *)event;
 - (NSTouchBar *)makeTouchBar;
 
 @end
