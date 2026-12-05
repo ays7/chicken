@@ -954,19 +954,19 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
 
     if (cidrs.count == 0 || totalHosts <= 0) {
         NSAlert *alert = [[NSAlert alloc] init];
-        [alert setMessageText:@"No Local Subnets Found"];
-        [alert setInformativeText:@"No scannable private IPv4 LAN subnets were detected."];
+        [alert setMessageText:NSLocalizedString(@"NoLocalSubnetsTitle", nil)];
+        [alert setInformativeText:NSLocalizedString(@"NoLocalSubnetsBody", nil)];
         [alert beginSheetModalForWindow:[self window] completionHandler:nil];
         return;
     }
 
     if (needsConfirm) {
         NSAlert *alert = [[NSAlert alloc] init];
-        [alert setMessageText:@"Scan Large Subnet?"];
-        [alert setInformativeText:[NSString stringWithFormat:@"Scanning %@ covers %ld addresses for RDP servers (port 3389). Continue?",
+        [alert setMessageText:NSLocalizedString(@"ScanLargeSubnetTitle", nil)];
+        [alert setInformativeText:[NSString stringWithFormat:NSLocalizedString(@"ScanLargeSubnetBody", nil),
                                    [cidrs componentsJoinedByString:@", "], (long)totalHosts]];
-        [alert addButtonWithTitle:@"Scan"];
-        [alert addButtonWithTitle:@"Cancel"];
+        [alert addButtonWithTitle:NSLocalizedString(@"ScanButton", nil)];
+        [alert addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
         [alert beginSheetModalForWindow:[self window] completionHandler:^(NSModalResponse returnCode) {
             if (returnCode == NSAlertFirstButtonReturn) {
                 [sdm startNetworkScan];
@@ -981,7 +981,7 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
 - (void)networkScanStateDidChange:(NSNotification *)notification
 {
     BOOL scanning = [[ServerDataManager sharedInstance] isNetworkScanning];
-    [serverScanBtn setTitle:scanning ? @"Stop" : @"Scan"];
+    [serverScanBtn setTitle:scanning ? NSLocalizedString(@"StopButton", nil) : NSLocalizedString(@"ScanButton", nil)];
     if (scanning) {
         [serverScanSpinner startAnimation:nil];
     } else {
@@ -991,7 +991,7 @@ static NSString *kPrefs_LastHost_Key = @"RFBLastHost";
     NSString *errorMsg = notification.userInfo[@"error"];
     if (errorMsg.length > 0) {
         NSAlert *alert = [[NSAlert alloc] init];
-        [alert setMessageText:@"Network Scan"];
+        [alert setMessageText:NSLocalizedString(@"NetworkScanTitle", nil)];
         [alert setInformativeText:errorMsg];
         [alert beginSheetModalForWindow:[self window] completionHandler:nil];
     }

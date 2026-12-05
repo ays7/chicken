@@ -132,8 +132,8 @@
                                                 <action selector="formDidChange:" target="-2" id="272"/>
                                             </connections>
                                         </popUpButton>
-                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="119" translatesAutoresizingMaskIntoConstraints="NO" id="234">
-                                            <rect key="frame" x="174" y="209" width="123" height="17"/>
+                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="140" translatesAutoresizingMaskIntoConstraints="NO" id="234">
+                                            <rect key="frame" x="157" y="209" width="140" height="17"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                             <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="right" title="Remote Keyboard" id="551">
                                                 <font key="font" metaFont="systemBold"/>
@@ -141,8 +141,8 @@
                                                 <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                             </textFieldCell>
                                         </textField>
-                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="43" translatesAutoresizingMaskIntoConstraints="NO" id="213">
-                                            <rect key="frame" x="88" y="144" width="47" height="17"/>
+                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="90" translatesAutoresizingMaskIntoConstraints="NO" id="213">
+                                            <rect key="frame" x="45" y="144" width="90" height="17"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                             <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="right" title="Option" id="543">
                                                 <font key="font" metaFont="system"/>
@@ -150,8 +150,8 @@
                                                 <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                             </textFieldCell>
                                         </textField>
-                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="65" translatesAutoresizingMaskIntoConstraints="NO" id="219">
-                                            <rect key="frame" x="66" y="175" width="69" height="18"/>
+                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="90" translatesAutoresizingMaskIntoConstraints="NO" id="219">
+                                            <rect key="frame" x="45" y="175" width="90" height="18"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                             <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="right" title="Command " id="546">
                                                 <font key="font" metaFont="system"/>
@@ -159,8 +159,8 @@
                                                 <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                             </textFieldCell>
                                         </textField>
-                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="47" translatesAutoresizingMaskIntoConstraints="NO" id="231">
-                                            <rect key="frame" x="84" y="113" width="51" height="17"/>
+                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="90" translatesAutoresizingMaskIntoConstraints="NO" id="231">
+                                            <rect key="frame" x="45" y="113" width="90" height="17"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                             <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="right" title="Control" id="549">
                                                 <font key="font" metaFont="system"/>
@@ -168,8 +168,8 @@
                                                 <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                             </textFieldCell>
                                         </textField>
-                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="103" translatesAutoresizingMaskIntoConstraints="NO" id="233">
-                                            <rect key="frame" x="37" y="209" width="107" height="17"/>
+                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" preferredMaxLayoutWidth="130" translatesAutoresizingMaskIntoConstraints="NO" id="233">
+                                            <rect key="frame" x="17" y="209" width="130" height="17"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                             <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="left" title="Local Keyboard" id="550">
                                                 <font key="font" metaFont="systemBold"/>
@@ -195,8 +195,8 @@
                                                         <rect key="frame" x="10" y="7" width="253" height="57"/>
                                                         <autoresizingMask key="autoresizingMask"/>
                                                         <subviews>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="138" translatesAutoresizingMaskIntoConstraints="NO" id="315">
-                                                                <rect key="frame" x="55" y="20" width="142" height="17"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="212" translatesAutoresizingMaskIntoConstraints="NO" id="315">
+                                                                <rect key="frame" x="20" y="20" width="212" height="17"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="center" title="Emulation Disabled" id="520">
                                                                     <font key="font" metaFont="system"/>
@@ -212,8 +212,8 @@
                                                         <rect key="frame" x="10" y="7" width="253" height="57"/>
                                                         <autoresizingMask key="autoresizingMask"/>
                                                         <subviews>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="71" translatesAutoresizingMaskIntoConstraints="NO" id="318">
-                                                                <rect key="frame" x="6" y="33" width="75" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="92" translatesAutoresizingMaskIntoConstraints="NO" id="318">
+                                                                <rect key="frame" x="6" y="33" width="92" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Modifier Key:" id="521">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -248,8 +248,8 @@
                                                         <rect key="frame" x="10" y="7" width="253" height="57"/>
                                                         <autoresizingMask key="autoresizingMask"/>
                                                         <subviews>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="71" translatesAutoresizingMaskIntoConstraints="NO" id="312">
-                                                                <rect key="frame" x="6" y="33" width="75" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="92" translatesAutoresizingMaskIntoConstraints="NO" id="312">
+                                                                <rect key="frame" x="6" y="33" width="92" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Modifier Key:" id="516">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -310,8 +310,8 @@
                                                         <rect key="frame" x="10" y="7" width="253" height="57"/>
                                                         <autoresizingMask key="autoresizingMask"/>
                                                         <subviews>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="71" translatesAutoresizingMaskIntoConstraints="NO" id="295">
-                                                                <rect key="frame" x="6" y="33" width="75" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="92" translatesAutoresizingMaskIntoConstraints="NO" id="295">
+                                                                <rect key="frame" x="6" y="33" width="92" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Modifier Key:" id="513">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -319,8 +319,8 @@
                                                                     <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                                                 </textFieldCell>
                                                             </textField>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="105" translatesAutoresizingMaskIntoConstraints="NO" id="282">
-                                                                <rect key="frame" x="6" y="7" width="109" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="126" translatesAutoresizingMaskIntoConstraints="NO" id="282">
+                                                                <rect key="frame" x="6" y="7" width="126" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Emulation Timeout:" id="510">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -348,8 +348,8 @@
                                                                     <outlet property="nextKeyView" destination="413" id="502"/>
                                                                 </connections>
                                                             </textField>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="44" translatesAutoresizingMaskIntoConstraints="NO" id="291">
-                                                                <rect key="frame" x="200" y="7" width="48" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="58" translatesAutoresizingMaskIntoConstraints="NO" id="291">
+                                                                <rect key="frame" x="200" y="7" width="58" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="seconds" id="511">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -381,8 +381,8 @@
                                                 </tabViewItem>
                                             </tabViewItems>
                                         </tabView>
-                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="116" translatesAutoresizingMaskIntoConstraints="NO" id="325">
-                                            <rect key="frame" x="35" y="222" width="120" height="14"/>
+                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="180" translatesAutoresizingMaskIntoConstraints="NO" id="325">
+                                            <rect key="frame" x="35" y="222" width="180" height="14"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                             <textFieldCell key="cell" controlSize="small" sendsActionOnEndEditing="YES" title="Center Mouse Button:" id="523">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -419,8 +419,8 @@
                                                         <rect key="frame" x="10" y="7" width="253" height="57"/>
                                                         <autoresizingMask key="autoresizingMask"/>
                                                         <subviews>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="138" translatesAutoresizingMaskIntoConstraints="NO" id="426">
-                                                                <rect key="frame" x="55" y="20" width="142" height="17"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="212" translatesAutoresizingMaskIntoConstraints="NO" id="426">
+                                                                <rect key="frame" x="20" y="20" width="212" height="17"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="center" title="Emulation Disabled" id="537">
                                                                     <font key="font" metaFont="system"/>
@@ -436,8 +436,8 @@
                                                         <rect key="frame" x="10" y="7" width="253" height="57"/>
                                                         <autoresizingMask key="autoresizingMask"/>
                                                         <subviews>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="71" translatesAutoresizingMaskIntoConstraints="NO" id="404">
-                                                                <rect key="frame" x="6" y="33" width="75" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="92" translatesAutoresizingMaskIntoConstraints="NO" id="404">
+                                                                <rect key="frame" x="6" y="33" width="92" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Modifier Key:" id="530">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -472,8 +472,8 @@
                                                         <rect key="frame" x="10" y="7" width="253" height="57"/>
                                                         <autoresizingMask key="autoresizingMask"/>
                                                         <subviews>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="71" translatesAutoresizingMaskIntoConstraints="NO" id="401">
-                                                                <rect key="frame" x="6" y="33" width="75" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="92" translatesAutoresizingMaskIntoConstraints="NO" id="401">
+                                                                <rect key="frame" x="6" y="33" width="92" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Modifier Key:" id="525">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -534,8 +534,8 @@
                                                         <rect key="frame" x="10" y="7" width="253" height="57"/>
                                                         <autoresizingMask key="autoresizingMask"/>
                                                         <subviews>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="71" translatesAutoresizingMaskIntoConstraints="NO" id="421">
-                                                                <rect key="frame" x="6" y="33" width="75" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="92" translatesAutoresizingMaskIntoConstraints="NO" id="421">
+                                                                <rect key="frame" x="6" y="33" width="92" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Modifier Key:" id="533">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -543,8 +543,8 @@
                                                                     <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                                                 </textFieldCell>
                                                             </textField>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="105" translatesAutoresizingMaskIntoConstraints="NO" id="423">
-                                                                <rect key="frame" x="6" y="7" width="109" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="126" translatesAutoresizingMaskIntoConstraints="NO" id="423">
+                                                                <rect key="frame" x="6" y="7" width="126" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Emulation Timeout:" id="535">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -572,8 +572,8 @@
                                                                     <outlet property="nextKeyView" destination="165" id="504"/>
                                                                 </connections>
                                                             </textField>
-                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="44" translatesAutoresizingMaskIntoConstraints="NO" id="422">
-                                                                <rect key="frame" x="200" y="7" width="48" height="14"/>
+                                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="58" translatesAutoresizingMaskIntoConstraints="NO" id="422">
+                                                                <rect key="frame" x="200" y="7" width="58" height="14"/>
                                                                 <autoresizingMask key="autoresizingMask"/>
                                                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="seconds" id="534">
                                                                     <font key="font" metaFont="smallSystem"/>
@@ -605,8 +605,8 @@
                                                 </tabViewItem>
                                             </tabViewItems>
                                         </tabView>
-                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="116" translatesAutoresizingMaskIntoConstraints="NO" id="427">
-                                            <rect key="frame" x="35" y="98" width="120" height="14"/>
+                                        <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="180" translatesAutoresizingMaskIntoConstraints="NO" id="427">
+                                            <rect key="frame" x="35" y="98" width="180" height="14"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                             <textFieldCell key="cell" controlSize="small" sendsActionOnEndEditing="YES" title="Right Mouse Button:" id="538">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -693,7 +693,7 @@
                                             </connections>
                                         </colorWell>
                                         <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="582">
-                                            <rect key="frame" x="72" y="89" width="131" height="17"/>
+                                            <rect key="frame" x="72" y="89" width="200" height="17"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Tint remote display" id="583">
                                                 <font key="font" metaFont="system"/>
@@ -769,7 +769,7 @@
                                             </tableHeaderView>
                                         </scrollView>
                                         <button imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="172">
-                                            <rect key="frame" x="78" y="69" width="163" height="16"/>
+                                            <rect key="frame" x="78" y="69" width="240" height="16"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                             <buttonCell key="cell" type="check" title="Enable CopyRect Encoding" bezelStyle="regularSquare" imagePosition="leading" alignment="left" controlSize="small" inset="2" id="540">
                                                 <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -791,7 +791,7 @@ Use the checkbox to disable specific encodings.</string>
                                             </textFieldCell>
                                         </textField>
                                         <button imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="571">
-                                            <rect key="frame" x="78" y="49" width="223" height="18"/>
+                                            <rect key="frame" x="78" y="49" width="280" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <buttonCell key="cell" type="check" title="Enable JPEG Encoding (requires Tight)" bezelStyle="regularSquare" imagePosition="leading" alignment="center" controlSize="small" inset="2" id="572">
                                                 <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>

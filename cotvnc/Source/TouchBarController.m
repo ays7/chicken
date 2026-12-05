@@ -109,11 +109,11 @@ static NSTouchBarItemIdentifier cotvncTouchBarServerScrubber = @"net.sourceforge
 {
     if ([identifier isEqualToString:cotvncTouchBarShowConnections]) {
         NSCustomTouchBarItem *item = [[NSCustomTouchBarItem alloc] initWithIdentifier:identifier];
-        item.customizationLabel = @"Connection Window";
+        item.customizationLabel = NSLocalizedString(@"TouchBarConnectionWindow", nil);
         
         NSImage *icon = nil;
         if (@available(macOS 11.0, *)) {
-            icon = [NSImage imageWithSystemSymbolName:@"network" accessibilityDescription:@"Connections"];
+            icon = [NSImage imageWithSystemSymbolName:@"network" accessibilityDescription:NSLocalizedString(@"TouchBarConnectionsAccessibility", nil)];
         }
         if (!icon) {
             icon = [NSImage imageNamed:NSImageNameNetwork];
@@ -126,7 +126,7 @@ static NSTouchBarItemIdentifier cotvncTouchBarServerScrubber = @"net.sourceforge
     }
     else if ([identifier isEqualToString:cotvncTouchBarServerScrubber]) {
         NSCustomTouchBarItem *item = [[NSCustomTouchBarItem alloc] initWithIdentifier:identifier];
-        item.customizationLabel = @"Server Connections";
+        item.customizationLabel = NSLocalizedString(@"TouchBarServerConnections", nil);
         
         NSScrubber *scrubber = [[NSScrubber alloc] initWithFrame:NSMakeRect(0, 0, 400, 30)];
         scrubber.dataSource = self;
@@ -185,7 +185,7 @@ static NSTouchBarItemIdentifier cotvncTouchBarServerScrubber = @"net.sourceforge
         }
         NSString *label = [sess switcherDisplayTitle];
         if (!label || [label length] == 0) {
-            label = @"Session";
+            label = NSLocalizedString(@"SessionBarFallbackTitle", @"Session");
         }
         [entries addObject:@{
             @"title": [NSString stringWithFormat:@"🟢 %@", label],

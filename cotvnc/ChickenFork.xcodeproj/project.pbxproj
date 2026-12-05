@@ -125,6 +125,14 @@
 		7FFA8FEC062BA6330008D381 /* ServerBase.m in Sources */ = {isa = PBXBuildFile; fileRef = 7FFA8FEA062BA6330008D381 /* ServerBase.m */; };
 		7FFA903D062BA74F0008D381 /* ServerDisplay.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7FFA903B062BA74F0008D381 /* ServerDisplay.xib */; };
 		8A5828462FAA24D700A4E226 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A5828452FAA24D700A4E226 /* Localizable.xcstrings */; };
+		8A5828502FAA24D700A4E226 /* AuthPrompt.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A5828512FAA24D700A4E226 /* AuthPrompt.xcstrings */; };
+		8A5828522FAA24D700A4E226 /* ConnectionDialog.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A5828532FAA24D700A4E226 /* ConnectionDialog.xcstrings */; };
+		8A5828542FAA24D700A4E226 /* ListenDialog.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A5828552FAA24D700A4E226 /* ListenDialog.xcstrings */; };
+		8A5828562FAA24D700A4E226 /* OSX_RFBViewer.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A5828572FAA24D700A4E226 /* OSX_RFBViewer.xcstrings */; };
+		8A5828582FAA24D700A4E226 /* Preferences.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A5828592FAA24D700A4E226 /* Preferences.xcstrings */; };
+		8A58285A2FAA24D700A4E226 /* ProfileManager.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A58285B2FAA24D700A4E226 /* ProfileManager.xcstrings */; };
+		8A58285C2FAA24D700A4E226 /* RFBConnection.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A58285D2FAA24D700A4E226 /* RFBConnection.xcstrings */; };
+		8A58285E2FAA24D700A4E226 /* ServerDisplay.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A58285F2FAA24D700A4E226 /* ServerDisplay.xcstrings */; };
 		8A84A0992D5BC6CF00277CAC /* libturbojpeg.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 8A84A0982D5BC6CF00277CAC /* libturbojpeg.a */; };
 		8A84A09B2D5BC78E00277CAC /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 8A84A09A2D5BC78E00277CAC /* libz.tbd */; };
 		8AF000022FAA000100000001 /* libfreerdp3.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 8AF000012FAA000100000001 /* libfreerdp3.a */; };
@@ -263,6 +271,14 @@
 		7FFA8FE9062BA6330008D381 /* ServerBase.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; path = ServerBase.h; sourceTree = "<group>"; };
 		7FFA8FEA062BA6330008D381 /* ServerBase.m */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.objc; path = ServerBase.m; sourceTree = "<group>"; };
 		8A5828452FAA24D700A4E226 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = Resources/Localizable.xcstrings; sourceTree = "<group>"; };
+		8A5828512FAA24D700A4E226 /* AuthPrompt.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = AuthPrompt.xcstrings; path = Resources/AuthPrompt.xcstrings; sourceTree = "<group>"; };
+		8A5828532FAA24D700A4E226 /* ConnectionDialog.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = ConnectionDialog.xcstrings; path = Resources/ConnectionDialog.xcstrings; sourceTree = "<group>"; };
+		8A5828552FAA24D700A4E226 /* ListenDialog.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = ListenDialog.xcstrings; path = Resources/ListenDialog.xcstrings; sourceTree = "<group>"; };
+		8A5828572FAA24D700A4E226 /* OSX_RFBViewer.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = OSX_RFBViewer.xcstrings; path = Resources/OSX_RFBViewer.xcstrings; sourceTree = "<group>"; };
+		8A5828592FAA24D700A4E226 /* Preferences.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Preferences.xcstrings; path = Resources/Preferences.xcstrings; sourceTree = "<group>"; };
+		8A58285B2FAA24D700A4E226 /* ProfileManager.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = ProfileManager.xcstrings; path = Resources/ProfileManager.xcstrings; sourceTree = "<group>"; };
+		8A58285D2FAA24D700A4E226 /* RFBConnection.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = RFBConnection.xcstrings; path = Resources/RFBConnection.xcstrings; sourceTree = "<group>"; };
+		8A58285F2FAA24D700A4E226 /* ServerDisplay.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = ServerDisplay.xcstrings; path = Resources/ServerDisplay.xcstrings; sourceTree = "<group>"; };
 		8A84A0982D5BC6CF00277CAC /* libturbojpeg.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libturbojpeg.a; path = "libjpeg-turbo/lib/libturbojpeg.a"; sourceTree = "<group>"; };
 		8A84A09A2D5BC78E00277CAC /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
 		8AC541EB2413D92700B6450B /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Resources/Base.lproj/AuthPrompt.xib; sourceTree = "<group>"; };
@@ -534,6 +550,14 @@
 				A1B2C3D42F00000100000001 /* Assets.xcassets */,
 				E21FE256062B6C8D0059585C /* Info.plist */,
 				8A5828452FAA24D700A4E226 /* Localizable.xcstrings */,
+				8A5828512FAA24D700A4E226 /* AuthPrompt.xcstrings */,
+				8A5828532FAA24D700A4E226 /* ConnectionDialog.xcstrings */,
+				8A5828552FAA24D700A4E226 /* ListenDialog.xcstrings */,
+				8A5828572FAA24D700A4E226 /* OSX_RFBViewer.xcstrings */,
+				8A5828592FAA24D700A4E226 /* Preferences.xcstrings */,
+				8A58285B2FAA24D700A4E226 /* ProfileManager.xcstrings */,
+				8A58285D2FAA24D700A4E226 /* RFBConnection.xcstrings */,
+				8A58285F2FAA24D700A4E226 /* ServerDisplay.xcstrings */,
 				F5DC717C033DB40D01A8010C /* rfbCursor.tiff */,
 				F5DC717B033DB40D01A8010C /* rfbCursor2.tiff */,
 				F5DC7178033DB40D01A8010C /* rfbCursor3.tiff */,
@@ -981,6 +1005,14 @@
 				7F7A941F05E71B5C00E20416 /* rfbCursor2.tiff in Resources */,
 				7F7A942005E71B5C00E20416 /* rfbCursor.tiff in Resources */,
 				8A5828462FAA24D700A4E226 /* Localizable.xcstrings in Resources */,
+				8A5828502FAA24D700A4E226 /* AuthPrompt.xcstrings in Resources */,
+				8A5828522FAA24D700A4E226 /* ConnectionDialog.xcstrings in Resources */,
+				8A5828542FAA24D700A4E226 /* ListenDialog.xcstrings in Resources */,
+				8A5828562FAA24D700A4E226 /* OSX_RFBViewer.xcstrings in Resources */,
+				8A5828582FAA24D700A4E226 /* Preferences.xcstrings in Resources */,
+				8A58285A2FAA24D700A4E226 /* ProfileManager.xcstrings in Resources */,
+				8A58285C2FAA24D700A4E226 /* RFBConnection.xcstrings in Resources */,
+				8A58285E2FAA24D700A4E226 /* ServerDisplay.xcstrings in Resources */,
 				7F7A942105E71B5C00E20416 /* RFBConnection.xib in Resources */,
 				7F7A942205E71B5C00E20416 /* OSX_RFBViewer.xib in Resources */,
 				7FFA903D062BA74F0008D381 /* ServerDisplay.xib in Resources */,

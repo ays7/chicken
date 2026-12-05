@@ -47,19 +47,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The remote server only allows Apple Remote Desktop clients to connect. Please change the settings on the server to allow VNC viewers to control the screen."
+            "value" : "Le serveur distant n'autorise que les connexions des clients Apple Remote Desktop. Veuillez modifier les réglages du serveur pour permettre aux visualiseurs VNC de contrôler l'écran."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The remote server only allows Apple Remote Desktop clients to connect. Please change the settings on the server to allow VNC viewers to control the screen."
+            "value" : "Il server remoto consente la connessione solo ai client Apple Remote Desktop. Modifica le impostazioni sul server per consentire ai visualizzatori VNC di controllare lo schermo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The remote server only allows Apple Remote Desktop clients to connect. Please change the settings on the server to allow VNC viewers to control the screen."
+            "value" : "リモートサーバは Apple Remote Desktop クライアントからの接続のみを許可しています。VNC ビューアで画面を操作できるようにサーバの設定を変更してください。"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Віддалений сервер дозволяє підключення лише клієнтам Apple Remote Desktop. Змініть налаштування сервера, щоб дозволити VNC-клієнтам керувати екраном."
           }
         }
       }
@@ -178,7 +184,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "big-endian"
+            "value" : "gros-boutiste (big-endian)"
           }
         },
         "it" : {
@@ -190,7 +196,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "big-endian"
+            "value" : "ビッグエンディアン"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "big-endian (від старшого до молодшого)"
           }
         }
       }
@@ -236,6 +248,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Collapse session bar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire la barre de session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprimi barra della sessione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションバーを折りたたむ"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Згорнути панель сеансів"
           }
         }
       }
@@ -998,6 +1034,30 @@
             "state" : "translated",
             "value" : "Exit Full Screen"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter le mode plein écran"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci da tutto schermo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルスクリーンを解除"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вийти з повноекранного режиму"
+          }
         }
       }
     },
@@ -1095,6 +1155,12 @@
             "state" : "translated",
             "value" : "フルスクリーン"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повний екран"
+          }
         }
       }
     },
@@ -1124,6 +1190,12 @@
             "state" : "translated",
             "value" : "フルスクリーンモードに切り替えます"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключення переходить у повноекранний режим"
+          }
         }
       }
     },
@@ -1139,19 +1211,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no key equivalent set for returning to windowed mode. You can set this in preferences. Are you sure that you want to enter fullscreen mode without a key equivalent to exit?"
+            "value" : "Aucun raccourci clavier n'est défini pour revenir au mode fenêtré. Vous pouvez le définir dans les préférences. Voulez-vous vraiment passer en mode plein écran sans raccourci pour en sortir ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no key equivalent set for returning to windowed mode. You can set this in preferences. Are you sure that you want to enter fullscreen mode without a key equivalent to exit?"
+            "value" : "Non è impostata alcuna combinazione di tasti per tornare alla modalità finestra. Puoi impostarla nelle preferenze. Vuoi davvero entrare in modalità a tutto schermo senza una scorciatoia per uscire?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no key equivalent set for returning to windowed mode. You can set this in preferences. Are you sure that you want to enter fullscreen mode without a key equivalent to exit?"
+            "value" : "ウィンドウモードに戻るためのショートカットキーが設定されていません。環境設定で設定できます。終了用のショートカットなしでフルスクリーンモードに切り替えてもよろしいですか？"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не призначено клавіатурне скорочення для повернення у віконний режим. Його можна задати в параметрах. Ви впевнені, що хочете перейти в повноекранний режим без скорочення для виходу?"
           }
         }
       }
@@ -1168,19 +1246,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warning: No key for exiting fullscreen"
+            "value" : "Avertissement : aucun raccourci pour quitter le plein écran"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warning: No key for exiting fullscreen"
+            "value" : "Avviso: nessuna scorciatoia per uscire da tutto schermo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warning: No key for exiting fullscreen"
+            "value" : "警告：フルスクリーンを終了するショートカットがありません"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попередження: немає скорочення для виходу з повного екрана"
           }
         }
       }
@@ -1211,6 +1295,12 @@
             "state" : "translated",
             "value" : "通常モードに戻すには、適切な修飾キーを押してください。この修飾キーは環境設定でお好みのキーに変更することができます。"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви можете повернутися до віконного режиму, натиснувши відповідне скорочення "
+          }
         }
       }
     },
@@ -1238,7 +1328,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "いつでも戻ることができます。必要に応じて環境設定でこのショートカットキーを変更できます。"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "у будь-який момент. За потреби це скорочення можна змінити в параметрах."
           }
         }
       }
@@ -1255,19 +1351,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate error: %d, %s"
+            "value" : "Erreur de décompression : %d, %s"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate error: %d, %s"
+            "value" : "Errore di decompressione: %d, %s"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate error: %d, %s"
+            "value" : "展開エラー：%d, %s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка розпакування: %d, %s"
           }
         }
       }
@@ -1284,19 +1386,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate initialization error: %d, %s"
+            "value" : "Erreur d'initialisation de la décompression : %d, %s"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate initialization error: %d, %s"
+            "value" : "Errore di inizializzazione della decompressione: %d, %s"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inflate initialization error: %d, %s"
+            "value" : "展開の初期化エラー：%d, %s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка ініціалізації розпакування: %d, %s"
           }
         }
       }
@@ -1394,6 +1502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接続元：%@:%d"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключення від %@:%d"
           }
         }
       }
@@ -1526,6 +1640,12 @@
             "state" : "translated",
             "value" : "開始"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати"
+          }
         }
       }
     },
@@ -1554,6 +1674,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинити"
           }
         }
       }
@@ -1604,7 +1730,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "little-endian"
+            "value" : "petit-boutiste (little-endian)"
           }
         },
         "it" : {
@@ -1616,7 +1742,47 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "little-endian"
+            "value" : "リトルエンディアン"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "little-endian (від молодшого до старшого)"
+          }
+        }
+      }
+    },
+    "NetworkScanTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network Scan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse du réseau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansione rete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークスキャン"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сканування мережі"
           }
         }
       }
@@ -1646,6 +1812,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "no"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ні"
           }
         }
       }
@@ -1680,6 +1852,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося підключитися до сервера %@ (порт %d)"
+          }
+        }
+      }
+    },
+    "NoLocalSubnetsBody" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No scannable private IPv4 LAN subnets were detected."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun sous-réseau local IPv4 privé analysable n'a été détecté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna sottorete LAN IPv4 privata analizzabile rilevata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキャン可能なプライベート IPv4 LAN サブネットが見つかりませんでした。"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не виявлено приватних підмереж IPv4 LAN, придатних для сканування."
+          }
+        }
+      }
+    },
+    "NoLocalSubnetsTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Local Subnets Found"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun sous-réseau local trouvé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna sottorete locale trovata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルサブネットが見つかりません"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальних підмереж не знайдено"
           }
         }
       }
@@ -1846,6 +2086,12 @@
             "state" : "translated",
             "value" : "接続中"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити підключення"
+          }
         }
       }
     },
@@ -1856,6 +2102,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Connections window"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la fenêtre Connexions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri finestra Connessioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続ウィンドウを開く"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити вікно підключень"
           }
         }
       }
@@ -1872,19 +2142,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste Anyways"
+            "value" : "Coller quand même"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste Anyways"
+            "value" : "Incolla comunque"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste Anyways"
+            "value" : "このままペースト"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все одно вставити"
           }
         }
       }
@@ -1901,19 +2177,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The VNC protocol only supports sending clipbord text in the Latin-1 encoding. Do you want to send anyways, possibly losing characters?"
+            "value" : "Le protocole VNC ne prend en charge l'envoi du texte du presse-papiers qu'en encodage Latin-1. Voulez-vous l'envoyer quand même, au risque de perdre certains caractères ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The VNC protocol only supports sending clipbord text in the Latin-1 encoding. Do you want to send anyways, possibly losing characters?"
+            "value" : "Il protocollo VNC supporta l'invio del testo degli appunti solo con codifica Latin-1. Vuoi inviarlo comunque, rischiando di perdere alcuni caratteri?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The VNC protocol only supports sending clipbord text in the Latin-1 encoding. Do you want to send anyways, possibly losing characters?"
+            "value" : "VNC プロトコルはクリップボードのテキスト送信で Latin-1 エンコーディングのみをサポートしています。文字が失われる可能性がありますが、このまま送信しますか？"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Протокол VNC підтримує надсилання тексту буфера обміну лише в кодуванні Latin-1. Надіслати все одно з можливістю втрати символів?"
           }
         }
       }
@@ -1930,19 +2212,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clipboard incompatible with Latin-1"
+            "value" : "Presse-papiers incompatible avec Latin-1"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clipboard incompatible with Latin-1"
+            "value" : "Appunti incompatibili con Latin-1"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clipboard incompatible with Latin-1"
+            "value" : "クリップボードが Latin-1 と互換性がありません"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буфер обміну несумісний із Latin-1"
           }
         }
       }
@@ -1954,6 +2242,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep session bar expanded"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir la barre de session ouverte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantieni espansa la barra della sessione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションバーを展開したままにする"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тримати панель сеансів розгорнутою"
           }
         }
       }
@@ -2120,6 +2432,12 @@
             "state" : "translated",
             "value" : "サーバ名を解決中..."
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "визначення адреси..."
+          }
         }
       }
     },
@@ -2187,6 +2505,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сервер без назви"
+          }
+        }
+      }
+    },
+    "ScanButton" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansiona"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキャン"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук"
+          }
+        }
+      }
+    },
+    "ScanLargeSubnetBody" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanning %@ covers %ld addresses for RDP servers (port 3389). Continue?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'analyse de %@ couvre %ld adresses pour rechercher des serveurs RDP (port 3389). Continuer ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La scansione di %@ copre %ld indirizzi per i server RDP (porta 3389). Continuare?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のスキャンでは RDP サーバ（ポート 3389）向けに %ld 個のアドレスを検索します。続行しますか？"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сканування %@ охоплює %ld адрес для пошуку серверів RDP (порт 3389). Продовжити?"
+          }
+        }
+      }
+    },
+    "ScanLargeSubnetTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Large Subnet?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyser un grand sous-réseau ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansionare una sottorete estesa?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きなサブネットをスキャンしますか？"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сканувати велику підмережу?"
           }
         }
       }
@@ -2361,6 +2781,41 @@
         }
       }
     },
+    "SessionBarFallbackTitle" : {
+      "comment" : "Session",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеанс"
+          }
+        }
+      }
+    },
     "SshCatError" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2373,19 +2828,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error with cat"
+            "value" : "Erreur avec cat"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error with cat"
+            "value" : "Errore con cat"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error with cat"
+            "value" : "cat のエラー"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка cat"
           }
         }
       }
@@ -2415,6 +2876,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接続が切断されました。"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер SSH закрив з'єднання"
           }
         }
       }
@@ -2465,19 +2932,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remote SSH identification has changed. Someone maybe trying to eavesdrop on the conversation"
+            "value" : "L'identification SSH distante a changé. Quelqu'un tente peut-être d'intercepter la connexion."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remote SSH identification has changed. Someone maybe trying to eavesdrop on the conversation"
+            "value" : "L'identificazione SSH remota è cambiata. Qualcuno potrebbe tentare di intercettare la connessione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remote SSH identification has changed. Someone maybe trying to eavesdrop on the conversation"
+            "value" : "リモートの SSH 識別情報が変更されました。誰かが通信を盗聴しようとしている可能性があります。"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Віддалений ідентифікатор SSH змінився. Можливо, хтось намагається перехопити з'єднання."
           }
         }
       }
@@ -2562,19 +3035,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission denied by SSH server"
+            "value" : "Autorisation refusée par le serveur SSH"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission denied by SSH server"
+            "value" : "Autorizzazione negata dal server SSH"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission denied by SSH server"
+            "value" : "SSH サーバによりアクセスが拒否されました"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер SSH відхилив доступ"
           }
         }
       }
@@ -2625,19 +3104,59 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission error with ssh script"
+            "value" : "Erreur d'autorisation avec le script ssh"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission error with ssh script"
+            "value" : "Errore di autorizzazione con lo script ssh"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission error with ssh script"
+            "value" : "ssh スクリプトのアクセス権限エラー"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка прав доступу до скрипта ssh"
+          }
+        }
+      }
+    },
+    "StopButton" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинити"
           }
         }
       }
@@ -2790,19 +3309,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "InflateInit error\n"
+            "value" : "Erreur InflateInit\n"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "InflateInit error\n"
+            "value" : "Errore InflateInit\n"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "InflateInit error\n"
+            "value" : "InflateInit エラー\n"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка InflateInit\n"
           }
         }
       }
@@ -2819,19 +3344,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "InflateInit error: %s.\n"
+            "value" : "Erreur InflateInit : %s.\n"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "InflateInit error: %s.\n"
+            "value" : "Errore InflateInit: %s.\n"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "InflateInit error: %s.\n"
+            "value" : "InflateInit エラー：%s。\n"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка InflateInit: %s.\n"
           }
         }
       }
@@ -2938,6 +3469,108 @@
         }
       }
     },
+    "TouchBarConnectionsAccessibility" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connections"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connessioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключення"
+          }
+        }
+      }
+    },
+    "TouchBarConnectionWindow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection Window"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtre de connexion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finestra di connessione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続ウィンドウ"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вікно підключень"
+          }
+        }
+      }
+    },
+    "TouchBarServerConnections" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Connections"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexions aux serveurs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connessioni ai server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバ接続"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключення до серверів"
+          }
+        }
+      }
+    },
     "TunnelAdminProhibited" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2950,19 +3583,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The SSH server has prohibited this type of tunnel"
+            "value" : "Le serveur SSH a interdit ce type de tunnel"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The SSH server has prohibited this type of tunnel"
+            "value" : "Il server SSH ha vietato questo tipo di tunnel"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The SSH server has prohibited this type of tunnel"
+            "value" : "SSH サーバはこの種類のトンネルを禁止しています"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер SSH заборонив цей тип тунелю"
           }
         }
       }
@@ -3367,6 +4006,12 @@
             "state" : "translated",
             "value" : "yes"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "так"
+          }
         }
       }
     },
@@ -3381,25 +4026,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous vous connectez à l'hôte RDP « %@ ». Le certificat n'a pas pu être vérifié jusqu'à un certificat racine. Votre connexion peut ne pas être sécurisée. Voulez-vous continuer ?"
+            "value" : "Vous vous connectez à l'hôte RDP « %@ ». Le certificat n'a pas pu être vérifié jusqu'à un certificat racine. Votre connexion n'est peut-être pas sécurisée. Voulez-vous continuer ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ti stai connettendo all'host RDP \"%@\". Impossibile verificare il certificato fino a un certificato radice. La connessione potrebbe non essere sicura. Continuare?"
+            "value" : "Ti stai connettendo all'host RDP \"%@\". Non è stato possibile verificare il certificato fino a un certificato radice. La connessione potrebbe non essere sicura. Vuoi continuare?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RDP ホスト「%@」に接続しています。証明書をルート証明書まで検証できませんでした。接続が安全でない可能性があります。続けますか？"
+            "value" : "RDP ホスト「%@」に接続しています。証明書をルート証明書まで検証できませんでした。接続が安全でない可能性があります。続行しますか？"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ви підключаєтеся до RDP-вузла «%@». Не вдалося перевірити сертифікат до кореневого сертифіката. З'єднання може бути небезпечним. Продовжити?"
+            "value" : "Ви підключаєтеся до вузла RDP «%@». Не вдалося перевірити сертифікат до кореневого сертифіката. З'єднання може бути небезпечним. Продовжити?"
           }
         }
       }
@@ -3450,19 +4095,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZlibHex inflate error: %s"
+            "value" : "Erreur de décompression ZlibHex : %s"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZlibHex inflate error: %s"
+            "value" : "Errore di decompressione ZlibHex: %s"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZlibHex inflate error: %s"
+            "value" : "ZlibHex 展開エラー：%s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилка розпакування ZlibHex: %s"
           }
         }
       }
@@ -3547,19 +4198,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zlib encoding: inflate error: %s"
+            "value" : "Encodage Zlib : erreur de décompression : %s"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zlib encoding: inflate error: %s"
+            "value" : "Codifica Zlib: errore di decompressione: %s"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zlib encoding: inflate error: %s"
+            "value" : "Zlib エンコーディング：展開エラー：%s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Zlib: помилка розпакування: %s"
           }
         }
       }
@@ -3576,19 +4233,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zlib encoding: inflateInit: %s.\n"
+            "value" : "Encodage Zlib : inflateInit : %s.\n"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zlib encoding: inflateInit: %s.\n"
+            "value" : "Codifica Zlib: inflateInit: %s.\n"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zlib encoding: inflateInit: %s.\n"
+            "value" : "Zlib エンコーディング：inflateInit：%s。\n"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Zlib: inflateInit: %s.\n"
           }
         }
       }
@@ -3605,19 +4268,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zlib encoding: inflate needs a dictionary"
+            "value" : "Encodage Zlib : inflate nécessite un dictionnaire"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zlib encoding: inflate needs a dictionary"
+            "value" : "Codifica Zlib: inflate richiede un dizionario"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zlib encoding: inflate needs a dictionary"
+            "value" : "Zlib エンコーディング：inflate に辞書が必要です"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодування Zlib: для inflate потрібен словник"
           }
         }
       }

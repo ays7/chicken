@@ -952,7 +952,7 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
     _pinButton.isHighlightedState = isPinned;
     _pinButton.iconImage = [self symbolNamed:(isPinned ? @"pin.fill" : @"pin")
                                     fallback:NSImageNameLockUnlockedTemplate
-                               accessibility:@"Pin Session Bar"];
+                               accessibility:NSLocalizedString(@"PinSessionBar", @"Keep session bar expanded")];
     [_pinButton setNeedsDisplay:YES];
 
     FullScreenControlBarEdge edge = [self currentEdge];
@@ -972,12 +972,12 @@ static const NSTimeInterval kAutoCollapseDelay = 4.0;
 
     _collapseButton.iconImage = [self symbolNamed:collapseSymbol
                                          fallback:nil
-                                    accessibility:@"Collapse"];
+                                    accessibility:NSLocalizedString(@"CollapseSessionBar", @"Collapse session bar")];
     [_collapseButton setNeedsDisplay:YES];
 
     NSString *currentTitle = [_session switcherDisplayTitle];
     if (!currentTitle || [currentTitle length] == 0) {
-        currentTitle = @"Session";
+        currentTitle = NSLocalizedString(@"SessionBarFallbackTitle", @"Session");
     }
     _collapsedPillButton.isVerticalCollapsedPill = isVertical;
     if (isVertical) {
