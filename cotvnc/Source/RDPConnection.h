@@ -65,4 +65,7 @@
 - (void)notifyDisconnected:(NSString *)reason;
 - (void)notifyServerCursor:(NSCursor *)cursor;
 
++ (NSString *)stringFromUnicodeClipboardData:(NSData *)data;
++ (NSData *)unicodeClipboardDataFromString:(NSString *)string;
+
 @end

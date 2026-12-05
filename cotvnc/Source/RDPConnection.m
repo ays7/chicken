@@ -844,6 +844,52 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
 
 #pragma mark - Clipboard
 
++ (NSString *)stringFromUnicodeClipboardData:(NSData *)data
+{
+    if (!data || [data length] < 2)
+        return nil;
+
+    const uint8_t *bytes = (const uint8_t *)[data bytes];
+    NSUInteger evenByteLength = [data length] & ~(NSUInteger)1;
+    NSUInteger byteLength = evenByteLength;
+
+    for (NSUInteger i = 0; i < evenByteLength; i += 2)
+    {
+        if (bytes[i] == 0 && bytes[i + 1] == 0)
+        {
+            byteLength = i;
+            break;
+        }
+    }
+
+    NSString *text = [[NSString alloc] initWithBytes:bytes
+                                              length:byteLength
+                                            encoding:NSUTF16LittleEndianStringEncoding];
+    if (!text)
+        return nil;
+
+    return [text stringByReplacingOccurrencesOfString:@"\r\n" withString:@"\n"];
+}
+
++ (NSData *)unicodeClipboardDataFromString:(NSString *)string
+{
+    if (!string)
+        return nil;
+
+    NSString *normalized = [[[string stringByReplacingOccurrencesOfString:@"\r\n" withString:@"\n"]
+                             stringByReplacingOccurrencesOfString:@"\r" withString:@"\n"]
+                            stringByReplacingOccurrencesOfString:@"\n" withString:@"\r\n"];
+    NSData *encoded = [normalized dataUsingEncoding:NSUTF16LittleEndianStringEncoding];
+    if (!encoded)
+        return nil;
+
+    NSMutableData *result = [NSMutableData dataWithCapacity:[encoded length] + 2];
+    [result appendData:encoded];
+    const uint8_t nul[2] = { 0x00, 0x00 };
+    [result appendBytes:nul length:2];
+    return result;
+}
+
 - (void)setupCliprdr:(CliprdrClientContext *)cliprdr
 {
     rdpChickenContext *c = (rdpChickenContext *)freerdpContext;
@@ -857,32 +903,25 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
 
 - (NSData *)clipboardData
 {
-    __block NSData *data = nil;
+    __block NSString *str = nil;
     if ([NSThread isMainThread])
     {
         NSPasteboard *pb = [NSPasteboard generalPasteboard];
-        NSString *str = [pb stringForType:NSPasteboardTypeString];
-        if (str)
-            data = [str dataUsingEncoding:NSUTF16LittleEndianStringEncoding];
+        str = [pb stringForType:NSPasteboardTypeString];
     }
     else
     {
         dispatch_sync(dispatch_get_main_queue(), ^{
             NSPasteboard *pb = [NSPasteboard generalPasteboard];
-            NSString *str = [pb stringForType:NSPasteboardTypeString];
-            if (str)
-                data = [str dataUsingEncoding:NSUTF16LittleEndianStringEncoding];
+            str = [pb stringForType:NSPasteboardTypeString];
         });
     }
-    return data;
+    return [RDPConnection unicodeClipboardDataFromString:str];
 }
 
 - (void)handleServerClipboardData:(NSData *)data
 {
-    if (!data || [data length] == 0)
-        return;
-
-    NSString *text = [[NSString alloc] initWithData:data encoding:NSUTF16LittleEndianStringEncoding];
+    NSString *text = [RDPConnection stringFromUnicodeClipboardData:data];
     if (text)
     {
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -1976,7 +2015,9 @@ static UINT rdp_cliprdr_ServerFormatDataRequest(CliprdrClientContext *cliprdr, c
 
 static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_DATA_RESPONSE *formatDataResponse)
 {
-    if (formatDataResponse->common.msgFlags & CB_RESPONSE_OK && formatDataResponse->common.dataLen > 0)
+    if ((formatDataResponse->common.msgFlags & CB_RESPONSE_OK) &&
+        formatDataResponse->common.dataLen > 0 &&
+        formatDataResponse->requestedFormatData != NULL)
     {
         rdpChickenContext *c = (rdpChickenContext *)cliprdr->custom;
         if (!c) c = (rdpChickenContext *)cliprdr->rdpcontext;
