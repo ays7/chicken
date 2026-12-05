@@ -25,6 +25,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Resolve latest release DMG URL
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DMG_URL=$(gh release view -R "${{ github.repository }}" --json assets -q '[.assets[] | select(.name | endswith(".dmg"))][0].url' || true)
+          if [ -n "$DMG_URL" ]; then
+            echo "Resolved latest DMG: $DMG_URL"
+            python3 -c 'import pathlib, re, sys; p = pathlib.Path("docs/index.html"); p.write_text(re.sub(r"https://github\.com/ays7/chicken/releases/download/[^\"'\''\s>]+/[^\"'\''\s>]+\.dmg", sys.argv[1], p.read_text()))' "$DMG_URL"
+          else
+            echo "Could not resolve latest DMG URL; keeping fallback in docs/index.html"
+          fi
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
