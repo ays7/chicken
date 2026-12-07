@@ -52,6 +52,7 @@
         _remoteProtocol = RemoteProtocolVNC;
         _username = nil;
         _rdpAudioMode = 0;
+        _rdpRedirectClipboard = YES;
 
         _shortcutEnabled = NO;
         _shortcutCharacters = nil;
@@ -394,6 +395,16 @@
     _rdpAudioMode = mode;
 }
 
+- (BOOL)rdpRedirectClipboard
+{
+    return _rdpRedirectClipboard;
+}
+
+- (void)setRdpRedirectClipboard:(BOOL)flag
+{
+    _rdpRedirectClipboard = flag;
+}
+
 - (bool)useRetina
 {
     return _useRetina;
@@ -487,6 +498,11 @@
     [self setProfile:[server profile]];
     if ([server respondsToSelector:@selector(rdpAudioMode)]) {
         _rdpAudioMode = [server rdpAudioMode];
+    }
+    if ([server respondsToSelector:@selector(rdpRedirectClipboard)]) {
+        _rdpRedirectClipboard = [server rdpRedirectClipboard];
+    } else {
+        _rdpRedirectClipboard = YES;
     }
     if ([server respondsToSelector:@selector(shortcutEnabled)]) {
         _shortcutEnabled = [server shortcutEnabled];

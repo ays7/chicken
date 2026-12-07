@@ -6,6 +6,7 @@
 //
 
 #import "RDPConnection.h"
+#import "ClipboardCodec.h"
 #import "RDPFrameBuffer.h"
 #import "Session.h"
 #import "RFBView.h"
@@ -83,8 +84,17 @@ static UINT rdp_disp_DisplayControlCaps(DispClientContext *disp, UINT32 MaxNumMo
 static UINT rdp_cliprdr_ServerCapabilities(CliprdrClientContext *cliprdr, const CLIPRDR_CAPABILITIES *capabilities);
 static UINT rdp_cliprdr_MonitorReady(CliprdrClientContext *cliprdr, const CLIPRDR_MONITOR_READY *monitorReady);
 static UINT rdp_cliprdr_ServerFormatList(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_LIST *formatList);
+static UINT rdp_cliprdr_ServerFormatListResponse(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_LIST_RESPONSE *formatListResponse);
 static UINT rdp_cliprdr_ServerFormatDataRequest(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_DATA_REQUEST *formatDataRequest);
 static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_DATA_RESPONSE *formatDataResponse);
+
+enum {
+    kChickenClipFormatHTMLFormat = 0xD010,
+    kChickenClipFormatTextHTML   = 0xD011,
+    kChickenClipFormatPNG        = 0xD012,
+    kChickenClipFormatImagePNG   = 0xD013,
+    kChickenClipFormatImageBMP   = 0xD014,
+};
 
 @interface RDPConnection ()
 {
@@ -92,8 +102,14 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
 }
 - (void)threadMain:(id)arg;
 - (void)setupCliprdr:(CliprdrClientContext *)cliprdr;
-- (NSData *)clipboardData;
-- (void)handleServerClipboardData:(NSData *)data;
+- (void)handleMonitorReadyPasteboardSync;
+- (BOOL)announceClipboardSnapshotToServer:(ClipboardSnapshot *)snapshot;
+- (void)sendPasteboardToServer:(NSPasteboard *)pasteboard force:(BOOL)force;
+- (void)sendSyntheticPasteShortcut;
+- (void)triggerPendingAutoPasteIfNeeded;
+- (NSData *)clipboardDataForRequestedFormatId:(uint32_t)formatId;
+- (void)handleServerFormatList:(const CLIPRDR_FORMAT_LIST *)formatList cliprdr:(CliprdrClientContext *)cliprdr;
+- (void)handleServerFormatDataResponse:(const CLIPRDR_FORMAT_DATA_RESPONSE *)formatDataResponse cliprdr:(CliprdrClientContext *)cliprdr;
 - (void)performDelayedDesktopSize;
 @end
 
@@ -114,6 +130,9 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
         currentDesktopSize = NSMakeSize(1024, 768);
         stopEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
         inputLock = [[NSLock alloc] init];
+        clipboardLock = [[NSLock alloc] init];
+        remoteClipboardRequestQueue = [[NSMutableArray alloc] init];
+        serverFormatNamesById = [[NSMutableDictionary alloc] init];
         lastSentMouseX = UINT16_MAX;
         lastSentMouseY = UINT16_MAX;
     }
@@ -135,6 +154,9 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
         currentDesktopSize = NSMakeSize(1024, 768);
         stopEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
         inputLock = [[NSLock alloc] init];
+        clipboardLock = [[NSLock alloc] init];
+        remoteClipboardRequestQueue = [[NSMutableArray alloc] init];
+        serverFormatNamesById = [[NSMutableDictionary alloc] init];
         lastSentMouseX = UINT16_MAX;
         lastSentMouseY = UINT16_MAX;
     }
@@ -363,7 +385,9 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
     freerdp_settings_set_bool(settings, FreeRDP_SurfaceFrameMarkerEnabled, TRUE);
 
     // Channels supported via static linking
-    freerdp_settings_set_bool(settings, FreeRDP_RedirectClipboard, TRUE);
+    BOOL redirectClipboard = ![self viewOnly] &&
+        (![server_ respondsToSelector:@selector(rdpRedirectClipboard)] || [server_ rdpRedirectClipboard]);
+    freerdp_settings_set_bool(settings, FreeRDP_RedirectClipboard, redirectClipboard ? TRUE : FALSE);
     freerdp_settings_set_bool(settings, FreeRDP_SupportDisplayControl, TRUE);
     freerdp_settings_set_bool(settings, FreeRDP_DynamicResolutionUpdate, TRUE);
     freerdp_settings_set_bool(settings, FreeRDP_SupportDynamicChannels, TRUE);
@@ -846,48 +870,12 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
 
 + (NSString *)stringFromUnicodeClipboardData:(NSData *)data
 {
-    if (!data || [data length] < 2)
-        return nil;
-
-    const uint8_t *bytes = (const uint8_t *)[data bytes];
-    NSUInteger evenByteLength = [data length] & ~(NSUInteger)1;
-    NSUInteger byteLength = evenByteLength;
-
-    for (NSUInteger i = 0; i < evenByteLength; i += 2)
-    {
-        if (bytes[i] == 0 && bytes[i + 1] == 0)
-        {
-            byteLength = i;
-            break;
-        }
-    }
-
-    NSString *text = [[NSString alloc] initWithBytes:bytes
-                                              length:byteLength
-                                            encoding:NSUTF16LittleEndianStringEncoding];
-    if (!text)
-        return nil;
-
-    return [text stringByReplacingOccurrencesOfString:@"\r\n" withString:@"\n"];
+    return [ClipboardCodec stringFromUnicodeClipboardData:data];
 }
 
 + (NSData *)unicodeClipboardDataFromString:(NSString *)string
 {
-    if (!string)
-        return nil;
-
-    NSString *normalized = [[[string stringByReplacingOccurrencesOfString:@"\r\n" withString:@"\n"]
-                             stringByReplacingOccurrencesOfString:@"\r" withString:@"\n"]
-                            stringByReplacingOccurrencesOfString:@"\n" withString:@"\r\n"];
-    NSData *encoded = [normalized dataUsingEncoding:NSUTF16LittleEndianStringEncoding];
-    if (!encoded)
-        return nil;
-
-    NSMutableData *result = [NSMutableData dataWithCapacity:[encoded length] + 2];
-    [result appendData:encoded];
-    const uint8_t nul[2] = { 0x00, 0x00 };
-    [result appendBytes:nul length:2];
-    return result;
+    return [ClipboardCodec unicodeClipboardDataFromString:string];
 }
 
 - (void)setupCliprdr:(CliprdrClientContext *)cliprdr
@@ -897,39 +885,331 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
     cliprdr->ServerCapabilities = rdp_cliprdr_ServerCapabilities;
     cliprdr->MonitorReady = rdp_cliprdr_MonitorReady;
     cliprdr->ServerFormatList = rdp_cliprdr_ServerFormatList;
+    cliprdr->ServerFormatListResponse = rdp_cliprdr_ServerFormatListResponse;
     cliprdr->ServerFormatDataRequest = rdp_cliprdr_ServerFormatDataRequest;
     cliprdr->ServerFormatDataResponse = rdp_cliprdr_ServerFormatDataResponse;
 }
 
-- (NSData *)clipboardData
+- (BOOL)isClipboardRedirectionEnabled
 {
-    __block NSString *str = nil;
-    if ([NSThread isMainThread])
-    {
-        NSPasteboard *pb = [NSPasteboard generalPasteboard];
-        str = [pb stringForType:NSPasteboardTypeString];
-    }
-    else
-    {
-        dispatch_sync(dispatch_get_main_queue(), ^{
-            NSPasteboard *pb = [NSPasteboard generalPasteboard];
-            str = [pb stringForType:NSPasteboardTypeString];
-        });
-    }
-    return [RDPConnection unicodeClipboardDataFromString:str];
+    if ([self viewOnly])
+        return NO;
+    if ([server_ respondsToSelector:@selector(rdpRedirectClipboard)] && ![server_ rdpRedirectClipboard])
+        return NO;
+    return YES;
 }
 
-- (void)handleServerClipboardData:(NSData *)data
+- (void)handleMonitorReadyPasteboardSync
 {
-    NSString *text = [RDPConnection stringFromUnicodeClipboardData:data];
-    if (text)
+    if (shouldStop || ![self isClipboardRedirectionEnabled])
+        return;
+
+    NSPasteboard *pb = [NSPasteboard generalPasteboard];
+    ClipboardSnapshot *snapshot = [ClipboardCodec snapshotFromPasteboard:pb];
+    lastSyncedPasteboardChangeCount = [pb changeCount];
+    hasSyncedPasteboard = YES;
+
+    [clipboardLock lock];
+    localClipboardSnapshot = snapshot;
+    [clipboardLock unlock];
+
+    [self announceClipboardSnapshotToServer:snapshot];
+}
+
+- (BOOL)announceClipboardSnapshotToServer:(ClipboardSnapshot *)snapshot
+{
+    [inputLock lock];
+    if (!cliprdrContext || !cliprdrReady || !isConnected)
+    {
+        [inputLock unlock];
+        return NO;
+    }
+
+    CliprdrClientContext *cliprdr = (CliprdrClientContext *)cliprdrContext;
+    CLIPRDR_FORMAT formats[8];
+    ZeroMemory(formats, sizeof(formats));
+    UINT32 numFormats = 0;
+
+    if (snapshot && [snapshot hasText])
+    {
+        formats[numFormats].formatId = 13; // CF_UNICODETEXT
+        formats[numFormats].formatName = NULL;
+        numFormats++;
+    }
+    if (snapshot && [snapshot hasHtml])
+    {
+        formats[numFormats].formatId = kChickenClipFormatHTMLFormat;
+        formats[numFormats].formatName = (char *)"HTML Format";
+        numFormats++;
+
+        formats[numFormats].formatId = kChickenClipFormatTextHTML;
+        formats[numFormats].formatName = (char *)"text/html";
+        numFormats++;
+    }
+    if (snapshot && [snapshot hasImage] && ![snapshot hasText])
+    {
+        formats[numFormats].formatId = kChickenClipFormatPNG;
+        formats[numFormats].formatName = (char *)"PNG";
+        numFormats++;
+
+        formats[numFormats].formatId = kChickenClipFormatImagePNG;
+        formats[numFormats].formatName = (char *)"image/png";
+        numFormats++;
+
+        formats[numFormats].formatId = kChickenClipFormatImageBMP;
+        formats[numFormats].formatName = (char *)"image/bmp";
+        numFormats++;
+
+        formats[numFormats].formatId = 17; // CF_DIBV5
+        formats[numFormats].formatName = NULL;
+        numFormats++;
+
+        formats[numFormats].formatId = 8; // CF_DIB
+        formats[numFormats].formatName = NULL;
+        numFormats++;
+    }
+
+    CLIPRDR_FORMAT_LIST formatList;
+    ZeroMemory(&formatList, sizeof(formatList));
+    formatList.common.msgFlags = 0;
+    formatList.numFormats = numFormats;
+    formatList.formats = (numFormats > 0) ? formats : NULL;
+    UINT rc = cliprdr->ClientFormatList(cliprdr, &formatList);
+    [inputLock unlock];
+    return (rc == CHANNEL_RC_OK);
+}
+
+- (NSData *)clipboardDataForRequestedFormatId:(uint32_t)formatId
+{
+    if (![self isClipboardRedirectionEnabled])
+        return nil;
+
+    [clipboardLock lock];
+    ClipboardSnapshot *snapshot = localClipboardSnapshot;
+    [clipboardLock unlock];
+
+    if (!snapshot || [snapshot isEmpty])
+        return nil;
+
+    switch (formatId)
+    {
+        case 13: // CF_UNICODETEXT
+            return [snapshot unicodeTextData];
+        case kChickenClipFormatHTMLFormat:
+            return [snapshot cfHtmlData];
+        case kChickenClipFormatTextHTML:
+            return [snapshot rawHtmlUtf8Data];
+        case kChickenClipFormatPNG:
+        case kChickenClipFormatImagePNG:
+            return [snapshot pngData];
+        case kChickenClipFormatImageBMP:
+            return [snapshot bmpFileData];
+        case 17: // CF_DIBV5
+            return [snapshot dibV5Data];
+        case 8: // CF_DIB
+            return [snapshot dibData];
+        default:
+            return nil;
+    }
+}
+
+- (void)sendNextQueuedFormatRequest:(CliprdrClientContext *)cliprdr
+{
+    while ([remoteClipboardRequestQueue count] > 0)
+    {
+        NSNumber *nextId = [remoteClipboardRequestQueue objectAtIndex:0];
+        [remoteClipboardRequestQueue removeObjectAtIndex:0];
+        uint32_t fmtId = [nextId unsignedIntValue];
+        remoteClipboardCurrentFormatId = fmtId;
+
+        CLIPRDR_FORMAT_DATA_REQUEST req;
+        ZeroMemory(&req, sizeof(req));
+        req.requestedFormatId = fmtId;
+        if (cliprdr->ClientFormatDataRequest(cliprdr, &req) == CHANNEL_RC_OK)
+            return;
+    }
+
+    remoteClipboardCurrentFormatId = 0;
+    NSString *text = remoteClipboardPendingText;
+    NSString *html = remoteClipboardPendingHtml;
+    NSData *png = remoteClipboardPendingPngData;
+    remoteClipboardPendingText = nil;
+    remoteClipboardPendingHtml = nil;
+    remoteClipboardPendingPngData = nil;
+
+    if ((text || html || png) && [self isClipboardRedirectionEnabled])
     {
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (self->shouldStop)
+                return;
             NSPasteboard *pb = [NSPasteboard generalPasteboard];
-            [pb clearContents];
-            [pb setString:text forType:NSPasteboardTypeString];
+            self->lastSyncedPasteboardChangeCount = [ClipboardCodec writeText:text html:html pngData:png toPasteboard:pb];
+            self->hasSyncedPasteboard = YES;
         });
     }
+}
+
+- (void)handleServerFormatList:(const CLIPRDR_FORMAT_LIST *)formatList cliprdr:(CliprdrClientContext *)cliprdr
+{
+    CLIPRDR_FORMAT_LIST_RESPONSE resp;
+    ZeroMemory(&resp, sizeof(resp));
+    resp.common.msgFlags = CB_RESPONSE_OK;
+    cliprdr->ClientFormatListResponse(cliprdr, &resp);
+
+    if (![self isClipboardRedirectionEnabled] || !formatList || formatList->numFormats == 0 || !formatList->formats)
+        return;
+
+    [remoteClipboardRequestQueue removeAllObjects];
+    [serverFormatNamesById removeAllObjects];
+    remoteClipboardCurrentFormatId = 0;
+    remoteClipboardPendingText = nil;
+    remoteClipboardPendingHtml = nil;
+    remoteClipboardPendingPngData = nil;
+
+    int bestTextPriority = INT_MAX;
+    uint32_t bestTextId = 0;
+    int bestHtmlPriority = INT_MAX;
+    uint32_t bestHtmlId = 0;
+    int bestImagePriority = INT_MAX;
+    uint32_t bestImageId = 0;
+
+    for (UINT32 i = 0; i < formatList->numFormats; i++)
+    {
+        uint32_t fmtId = formatList->formats[i].formatId;
+        const char *rawName = formatList->formats[i].formatName;
+        NSString *name = rawName ? [NSString stringWithUTF8String:rawName] : @"";
+        if (!name) name = @"";
+        [serverFormatNamesById setObject:name forKey:@(fmtId)];
+
+        int textPrio = INT_MAX;
+        if (fmtId == 13) // CF_UNICODETEXT
+            textPrio = 1;
+        else if ([name caseInsensitiveCompare:@"UTF8_STRING"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"text/plain;charset=utf-8"] == NSOrderedSame)
+            textPrio = 2;
+        else if ([name caseInsensitiveCompare:@"text/plain"] == NSOrderedSame)
+            textPrio = 3;
+        else if (fmtId == 1 || fmtId == 7) // CF_TEXT / CF_OEMTEXT
+            textPrio = 4;
+
+        if (textPrio < bestTextPriority)
+        {
+            bestTextPriority = textPrio;
+            bestTextId = fmtId;
+        }
+
+        int htmlPrio = INT_MAX;
+        if ([name caseInsensitiveCompare:@"HTML Format"] == NSOrderedSame)
+            htmlPrio = 1;
+        else if ([name caseInsensitiveCompare:@"text/html"] == NSOrderedSame)
+            htmlPrio = 2;
+
+        if (htmlPrio < bestHtmlPriority)
+        {
+            bestHtmlPriority = htmlPrio;
+            bestHtmlId = fmtId;
+        }
+
+        int imgPrio = INT_MAX;
+        if ([name caseInsensitiveCompare:@"PNG"] == NSOrderedSame)
+            imgPrio = 1;
+        else if ([name caseInsensitiveCompare:@"image/png"] == NSOrderedSame)
+            imgPrio = 2;
+        else if ([name caseInsensitiveCompare:@"image/bmp"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/x-bmp"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/x-ms-bmp"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/x-win-bitmap"] == NSOrderedSame)
+            imgPrio = 3;
+        else if (fmtId == 17) // CF_DIBV5
+            imgPrio = 4;
+        else if (fmtId == 8) // CF_DIB
+            imgPrio = 5;
+        else if ([name caseInsensitiveCompare:@"JFIF"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/jpeg"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"GIF"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/gif"] == NSOrderedSame)
+            imgPrio = 6;
+
+        if (imgPrio < bestImagePriority)
+        {
+            bestImagePriority = imgPrio;
+            bestImageId = fmtId;
+        }
+    }
+
+    if (bestTextId != 0)
+    {
+        [remoteClipboardRequestQueue addObject:@(bestTextId)];
+        if (bestHtmlId != 0)
+            [remoteClipboardRequestQueue addObject:@(bestHtmlId)];
+    }
+    else if (bestImageId != 0)
+    {
+        [remoteClipboardRequestQueue addObject:@(bestImageId)];
+    }
+    else if (bestHtmlId != 0)
+    {
+        [remoteClipboardRequestQueue addObject:@(bestHtmlId)];
+    }
+
+    if ([remoteClipboardRequestQueue count] > 0)
+    {
+        [self sendNextQueuedFormatRequest:cliprdr];
+    }
+}
+
+- (void)handleServerFormatDataResponse:(const CLIPRDR_FORMAT_DATA_RESPONSE *)formatDataResponse cliprdr:(CliprdrClientContext *)cliprdr
+{
+    uint32_t fmtId = remoteClipboardCurrentFormatId;
+    if (fmtId != 0 &&
+        (formatDataResponse->common.msgFlags & CB_RESPONSE_OK) &&
+        formatDataResponse->common.dataLen > 0 &&
+        formatDataResponse->common.dataLen <= kClipboardCodecMaxPayloadBytes &&
+        formatDataResponse->requestedFormatData != NULL)
+    {
+        NSData *data = [NSData dataWithBytes:formatDataResponse->requestedFormatData
+                                      length:formatDataResponse->common.dataLen];
+        NSString *name = [serverFormatNamesById objectForKey:@(fmtId)] ?: @"";
+
+        if (fmtId == 13)
+        {
+            remoteClipboardPendingText = [ClipboardCodec stringFromUnicodeClipboardData:data];
+        }
+        else if ([name caseInsensitiveCompare:@"UTF8_STRING"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"text/plain;charset=utf-8"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"text/plain"] == NSOrderedSame)
+        {
+            remoteClipboardPendingText = [ClipboardCodec stringFromUtf8ClipboardData:data];
+        }
+        else if (fmtId == 1 || fmtId == 7)
+        {
+            remoteClipboardPendingText = [ClipboardCodec stringFromAnsiClipboardData:data];
+        }
+        else if ([name caseInsensitiveCompare:@"HTML Format"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"text/html"] == NSOrderedSame)
+        {
+            remoteClipboardPendingHtml = [ClipboardCodec htmlStringFromCfHtmlData:data];
+        }
+        else if (fmtId == 8 || fmtId == 17)
+        {
+            remoteClipboardPendingPngData = [ClipboardCodec pngDataFromDibData:data];
+        }
+        else if ([name caseInsensitiveCompare:@"PNG"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/png"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/bmp"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/x-bmp"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/x-ms-bmp"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/x-win-bitmap"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"JFIF"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/jpeg"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"GIF"] == NSOrderedSame ||
+                 [name caseInsensitiveCompare:@"image/gif"] == NSOrderedSame)
+        {
+            remoteClipboardPendingPngData = [ClipboardCodec pngDataFromStandardImageData:data];
+        }
+    }
+
+    [self sendNextQueuedFormatRequest:cliprdr];
 }
 
 #pragma mark - RemoteConnection Protocol
@@ -996,6 +1276,22 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
     shouldStop = YES;
     dispReady = NO;
     cliprdrReady = NO;
+
+    [clipboardLock lock];
+    pendingAutoPaste = NO;
+    [clipboardLock unlock];
+    if ([NSThread isMainThread])
+    {
+        [autoPasteFallbackTimer invalidate];
+        autoPasteFallbackTimer = nil;
+    }
+    else
+    {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self->autoPasteFallbackTimer invalidate];
+            self->autoPasteFallbackTimer = nil;
+        });
+    }
     if (stopEvent)
         SetEvent(stopEvent);
 
@@ -1262,33 +1558,144 @@ static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, 
 }
 - (void)viewFrameDidChange:(NSNotification *)notification {}
 
+- (void)sendSyntheticPasteShortcut
+{
+    if (!freerdpContext || !isConnected || [self viewOnly])
+        return;
+
+    [_eventFilter clearAllEmulationStates];
+
+    DWORD ctrlScan = GetVirtualScanCodeFromVirtualKeyCode(VK_LCONTROL, 4);
+    DWORD vScan = GetVirtualScanCodeFromVirtualKeyCode('V', 4);
+
+    [inputLock lock];
+    if (freerdpContext && isConnected)
+    {
+        rdpContext *ctx = (rdpContext *)freerdpContext;
+        if (ctx && ctx->input)
+        {
+            freerdp_input_send_keyboard_event_ex(ctx->input, TRUE, FALSE, (UINT32)ctrlScan);
+            freerdp_input_send_keyboard_event_ex(ctx->input, TRUE, FALSE, (UINT32)vScan);
+            freerdp_input_send_keyboard_event_ex(ctx->input, FALSE, FALSE, (UINT32)vScan);
+            freerdp_input_send_keyboard_event_ex(ctx->input, FALSE, FALSE, (UINT32)ctrlScan);
+        }
+    }
+    [inputLock unlock];
+}
+
+- (void)triggerPendingAutoPasteIfNeeded
+{
+    [autoPasteFallbackTimer invalidate];
+    autoPasteFallbackTimer = nil;
+
+    [clipboardLock lock];
+    BOOL shouldPaste = pendingAutoPaste;
+    pendingAutoPaste = NO;
+    [clipboardLock unlock];
+
+    if (shouldPaste && !shouldStop)
+    {
+        [self sendSyntheticPasteShortcut];
+    }
+}
+
 - (BOOL)pasteFromPasteboard:(NSPasteboard *)pasteboard
 {
-    [self sendPasteboardToServer:pasteboard];
+    if (![self isClipboardRedirectionEnabled])
+        return NO;
+
+    [inputLock lock];
+    BOOL ready = (cliprdrContext != NULL && cliprdrReady && isConnected);
+    [inputLock unlock];
+    if (!ready)
+        return NO;
+
+    ClipboardSnapshot *snapshot = [ClipboardCodec snapshotFromPasteboard:pasteboard];
+    if (!snapshot || [snapshot isEmpty])
+        return NO;
+
+    NSPasteboard *generalPB = [NSPasteboard generalPasteboard];
+    if (pasteboard == generalPB &&
+        hasSyncedPasteboard &&
+        [pasteboard changeCount] == lastSyncedPasteboardChangeCount)
+    {
+        [clipboardLock lock];
+        if (!localClipboardSnapshot || [localClipboardSnapshot isEmpty])
+            localClipboardSnapshot = snapshot;
+        [clipboardLock unlock];
+        [self sendSyntheticPasteShortcut];
+        return YES;
+    }
+
+    [clipboardLock lock];
+    localClipboardSnapshot = snapshot;
+    pendingAutoPaste = YES;
+    [clipboardLock unlock];
+
+    if (pasteboard == generalPB)
+    {
+        lastSyncedPasteboardChangeCount = [generalPB changeCount];
+        hasSyncedPasteboard = YES;
+    }
+
+    [autoPasteFallbackTimer invalidate];
+    autoPasteFallbackTimer = [NSTimer scheduledTimerWithTimeInterval:0.15
+                                                              target:self
+                                                            selector:@selector(triggerPendingAutoPasteIfNeeded)
+                                                            userInfo:nil
+                                                             repeats:NO];
+
+    if (![self announceClipboardSnapshotToServer:snapshot])
+    {
+        [clipboardLock lock];
+        pendingAutoPaste = NO;
+        [clipboardLock unlock];
+        [autoPasteFallbackTimer invalidate];
+        autoPasteFallbackTimer = nil;
+        return NO;
+    }
     return YES;
 }
 
 - (void)sendPasteboardToServer:(NSPasteboard *)pasteboard
 {
-    [inputLock lock];
-    if (!cliprdrContext || !cliprdrReady || !isConnected)
-    {
-        [inputLock unlock];
+    [self sendPasteboardToServer:pasteboard force:NO];
+}
+
+- (void)sendPasteboardToServer:(NSPasteboard *)pasteboard force:(BOOL)force
+{
+    if (![self isClipboardRedirectionEnabled])
         return;
+
+    [inputLock lock];
+    BOOL ready = (cliprdrContext != NULL && cliprdrReady && isConnected);
+    [inputLock unlock];
+    if (!ready)
+        return;
+
+    NSPasteboard *generalPB = [NSPasteboard generalPasteboard];
+    if (!force && pasteboard == generalPB)
+    {
+        NSInteger currentCount = [generalPB changeCount];
+        if (hasSyncedPasteboard && currentCount == lastSyncedPasteboardChangeCount)
+            return;
     }
 
-    CliprdrClientContext *cliprdr = (CliprdrClientContext *)cliprdrContext;
-    CLIPRDR_FORMAT format;
-    ZeroMemory(&format, sizeof(format));
-    format.formatId = 13; // CF_UNICODETEXT
+    ClipboardSnapshot *snapshot = [ClipboardCodec snapshotFromPasteboard:pasteboard];
+    if (pasteboard == generalPB)
+    {
+        lastSyncedPasteboardChangeCount = [generalPB changeCount];
+        hasSyncedPasteboard = YES;
+    }
 
-    CLIPRDR_FORMAT_LIST formatList;
-    ZeroMemory(&formatList, sizeof(formatList));
-    formatList.common.msgFlags = 0;
-    formatList.numFormats = 1;
-    formatList.formats = &format;
-    cliprdr->ClientFormatList(cliprdr, &formatList);
-    [inputLock unlock];
+    [clipboardLock lock];
+    localClipboardSnapshot = snapshot;
+    [clipboardLock unlock];
+
+    if (![snapshot isEmpty])
+    {
+        [self announceClipboardSnapshotToServer:snapshot];
+    }
 }
 
 - (void)sendKeyCode:(unsigned int)key pressed:(BOOL)pressed
@@ -1927,9 +2334,9 @@ static UINT rdp_cliprdr_MonitorReady(CliprdrClientContext *cliprdr, const CLIPRD
 {
     NSLog(@"[RDPConnection] cliprdr MonitorReady received from server");
     rdpChickenContext *c = (rdpChickenContext *)cliprdr->custom;
-    if (c && c->connection)
+    RDPConnection *conn = (c && c->connection) ? (__bridge RDPConnection *)c->connection : nil;
+    if (conn)
     {
-        RDPConnection *conn = (__bridge RDPConnection *)c->connection;
         conn->cliprdrReady = YES;
     }
 
@@ -1946,43 +2353,44 @@ static UINT rdp_cliprdr_MonitorReady(CliprdrClientContext *cliprdr, const CLIPRD
     caps.capabilitySets = (CLIPRDR_CAPABILITY_SET *)&generalCaps;
     cliprdr->ClientCapabilities(cliprdr, &caps);
 
-    CLIPRDR_FORMAT format;
-    ZeroMemory(&format, sizeof(format));
-    format.formatId = 13; // CF_UNICODETEXT
-
-    CLIPRDR_FORMAT_LIST formatList;
-    ZeroMemory(&formatList, sizeof(formatList));
-    formatList.common.msgFlags = 0;
-    formatList.numFormats = 1;
-    formatList.formats = &format;
-    cliprdr->ClientFormatList(cliprdr, &formatList);
+    if (conn)
+    {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [conn handleMonitorReadyPasteboardSync];
+        });
+    }
 
     return CHANNEL_RC_OK;
 }
 
 static UINT rdp_cliprdr_ServerFormatList(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_LIST *formatList)
 {
-    BOOL hasUnicode = NO;
-    for (UINT32 i = 0; i < formatList->numFormats; i++)
+    rdpChickenContext *c = (rdpChickenContext *)cliprdr->custom;
+    if (!c) c = (rdpChickenContext *)cliprdr->rdpcontext;
+    if (c && c->connection)
     {
-        if (formatList->formats[i].formatId == 13 /* CF_UNICODETEXT */)
-        {
-            hasUnicode = YES;
-            break;
-        }
+        RDPConnection *conn = (__bridge RDPConnection *)c->connection;
+        [conn handleServerFormatList:formatList cliprdr:cliprdr];
+        return CHANNEL_RC_OK;
     }
 
     CLIPRDR_FORMAT_LIST_RESPONSE resp;
     ZeroMemory(&resp, sizeof(resp));
     resp.common.msgFlags = CB_RESPONSE_OK;
     cliprdr->ClientFormatListResponse(cliprdr, &resp);
+    return CHANNEL_RC_OK;
+}
 
-    if (hasUnicode)
+static UINT rdp_cliprdr_ServerFormatListResponse(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_LIST_RESPONSE *formatListResponse)
+{
+    rdpChickenContext *c = (rdpChickenContext *)cliprdr->custom;
+    if (!c) c = (rdpChickenContext *)cliprdr->rdpcontext;
+    if (c && c->connection)
     {
-        CLIPRDR_FORMAT_DATA_REQUEST req;
-        ZeroMemory(&req, sizeof(req));
-        req.requestedFormatId = 13;
-        cliprdr->ClientFormatDataRequest(cliprdr, &req);
+        RDPConnection *conn = (__bridge RDPConnection *)c->connection;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [conn triggerPendingAutoPasteIfNeeded];
+        });
     }
     return CHANNEL_RC_OK;
 }
@@ -1997,16 +2405,13 @@ static UINT rdp_cliprdr_ServerFormatDataRequest(CliprdrClientContext *cliprdr, c
     CLIPRDR_FORMAT_DATA_RESPONSE resp;
     ZeroMemory(&resp, sizeof(resp));
 
-    if (formatDataRequest->requestedFormatId == 13 /* CF_UNICODETEXT */)
+    NSData *data = [conn clipboardDataForRequestedFormatId:formatDataRequest->requestedFormatId];
+    if (data && [data length] > 0)
     {
-        NSData *data = [conn clipboardData];
-        if (data)
-        {
-            resp.common.msgFlags = CB_RESPONSE_OK;
-            resp.common.dataLen = (UINT32)[data length];
-            resp.requestedFormatData = (const BYTE *)[data bytes];
-            return cliprdr->ClientFormatDataResponse(cliprdr, &resp);
-        }
+        resp.common.msgFlags = CB_RESPONSE_OK;
+        resp.common.dataLen = (UINT32)[data length];
+        resp.requestedFormatData = (const BYTE *)[data bytes];
+        return cliprdr->ClientFormatDataResponse(cliprdr, &resp);
     }
 
     resp.common.msgFlags = CB_RESPONSE_FAIL;
@@ -2015,16 +2420,10 @@ static UINT rdp_cliprdr_ServerFormatDataRequest(CliprdrClientContext *cliprdr, c
 
 static UINT rdp_cliprdr_ServerFormatDataResponse(CliprdrClientContext *cliprdr, const CLIPRDR_FORMAT_DATA_RESPONSE *formatDataResponse)
 {
-    if ((formatDataResponse->common.msgFlags & CB_RESPONSE_OK) &&
-        formatDataResponse->common.dataLen > 0 &&
-        formatDataResponse->requestedFormatData != NULL)
-    {
-        rdpChickenContext *c = (rdpChickenContext *)cliprdr->custom;
-        if (!c) c = (rdpChickenContext *)cliprdr->rdpcontext;
-        if (!c || !c->connection) return CHANNEL_RC_OK;
-        RDPConnection *conn = (__bridge RDPConnection *)c->connection;
-        NSData *data = [NSData dataWithBytes:formatDataResponse->requestedFormatData length:formatDataResponse->common.dataLen];
-        [conn handleServerClipboardData:data];
-    }
+    rdpChickenContext *c = (rdpChickenContext *)cliprdr->custom;
+    if (!c) c = (rdpChickenContext *)cliprdr->rdpcontext;
+    if (!c || !c->connection) return CHANNEL_RC_OK;
+    RDPConnection *conn = (__bridge RDPConnection *)c->connection;
+    [conn handleServerFormatDataResponse:formatDataResponse cliprdr:cliprdr];
     return CHANNEL_RC_OK;
 }

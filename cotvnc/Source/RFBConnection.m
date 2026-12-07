@@ -20,7 +20,10 @@
 #import <zlib.h>
 #import "AppDelegate.h"
 #import "ByteBlockReader.h"
+#import "ClipboardCodec.h"
 #import "ConnectionWaiter.h"
+#define XK_MISCELLANY
+#include "keysymdef.h"
 #import "debug.h"
 #import "EncodingReader.h"
 #import "EventFilter.h"
@@ -153,6 +156,9 @@
     DiagnosticLog(DiagnosticLogLevelBasic, @"[Conn %p fd=%d] RFBConnection closeConnection called.", self, [self fileDescriptor]);
     [_frameUpdateTimer invalidate];
     _frameUpdateTimer = nil;
+    [autoPasteFallbackTimer invalidate];
+    autoPasteFallbackTimer = nil;
+    pendingAutoPaste = NO;
     [self removeMouseMovedTrackingRect];
     [rfbView setDelegate:nil];
     rfbView = nil;
@@ -765,22 +771,112 @@
     [self writeBufferedBytes: (unsigned char*)&msg length:sizeof(msg)];
 }
 
+- (void)sendSyntheticPasteShortcut
+{
+    if ([server_ viewOnly])
+        return;
+
+    [_eventFilter clearAllEmulationStates];
+
+    CARD32 modKey = isAppleServer ? XK_Meta_L : XK_Control_L;
+    [self sendKeyCode:modKey pressed:YES];
+    [self sendKey:(unichar)'v' pressed:YES];
+    [self sendKey:(unichar)'v' pressed:NO];
+    [self sendKeyCode:modKey pressed:NO];
+    [self writeBuffer];
+}
+
+- (void)triggerPendingAutoPasteIfNeeded
+{
+    [autoPasteFallbackTimer invalidate];
+    autoPasteFallbackTimer = nil;
+
+    if (pendingAutoPaste)
+    {
+        pendingAutoPaste = NO;
+        [self sendSyntheticPasteShortcut];
+    }
+}
+
+- (uint32_t)extendedClipboardFormatMaskForSnapshot:(ClipboardSnapshot *)snapshot
+{
+    if (!snapshot || [snapshot isEmpty])
+        return 0;
+
+    uint32_t avail = 0;
+    if ([snapshot hasText])
+        avail |= rfbExtClipUTF8;
+    if ([snapshot hasHtml])
+        avail |= rfbExtClipHTML;
+    if ([snapshot hasImage] && ![snapshot hasText])
+        avail |= rfbExtClipDIB;
+
+    uint32_t serverFormats = serverClipboardFlags & 0x0000FFFFu;
+    if (serverFormats != 0)
+        avail &= serverFormats;
+
+    return avail;
+}
+
 - (BOOL)pasteFromPasteboard:(NSPasteboard*)pb
 {
-    id types, theType;
-	NSString *str;
-	
-    types = [NSArray arrayWithObjects:NSPasteboardTypeString, NSPasteboardTypeFileURL, nil];
-    if((theType = [pb availableTypeFromArray:types]) == nil) {
+    if ([server_ viewOnly])
+        return NO;
+
+    if (serverSupportsExtendedClipboard)
+    {
+        ClipboardSnapshot *snapshot = [ClipboardCodec snapshotFromPasteboard:pb];
+        if (!snapshot || [snapshot isEmpty])
+            return NO;
+
+        NSPasteboard *generalPB = [NSPasteboard generalPasteboard];
+        if (pb == generalPB &&
+            hasSyncedPasteboard &&
+            [pb changeCount] == lastSyncedPasteboardChangeCount)
+        {
+            if (!localClipboardSnapshot || [localClipboardSnapshot isEmpty])
+                localClipboardSnapshot = snapshot;
+            [self sendSyntheticPasteShortcut];
+            return YES;
+        }
+
+        localClipboardSnapshot = snapshot;
+        if (pb == generalPB)
+        {
+            lastSyncedPasteboardChangeCount = [generalPB changeCount];
+            hasSyncedPasteboard = YES;
+        }
+
+        uint32_t availMask = [self extendedClipboardFormatMaskForSnapshot:snapshot];
+        if (availMask == 0)
+            return NO;
+
+        pendingAutoPaste = YES;
+        [autoPasteFallbackTimer invalidate];
+        autoPasteFallbackTimer = [NSTimer scheduledTimerWithTimeInterval:0.15
+                                                                  target:self
+                                                                selector:@selector(triggerPendingAutoPasteIfNeeded)
+                                                                userInfo:nil
+                                                                 repeats:NO];
+        [self sendClipboardNotifyForFormats:availMask];
+        return YES;
+    }
+
+    NSArray *types = [NSArray arrayWithObjects:NSPasteboardTypeString, NSPasteboardTypeFileURL, nil];
+    NSPasteboardType theType = [pb availableTypeFromArray:types];
+    if (theType == nil) {
         NSLog(@"No supported pasteboard type\n");
         return NO;
     }
-    str = [pb stringForType:theType];
-    if([str isKindOfClass:[NSArray class]]) {
-        str = [(id)str objectAtIndex:0];
+    id obj = [pb stringForType:theType];
+    if ([obj isKindOfClass:[NSArray class]]) {
+        obj = [(NSArray *)obj objectAtIndex:0];
     }
-    
-	[_eventFilter pasteString: str];
+    if (![obj isKindOfClass:[NSString class]] || [(NSString *)obj length] == 0) {
+        return NO;
+    }
+
+	[_eventFilter pasteString:(NSString *)obj];
     return YES;
 }
 
@@ -850,27 +946,37 @@ static NSData *compressZlib(NSData *uncompressedData) {
 
 - (void)sendClipboardCaps
 {
-    unsigned char buf[16];
+    unsigned char buf[24];
     buf[0] = rfbClientCutText;
     DiagnosticLog(DiagnosticLogLevelBasic, @"RFBConnection sendType: sent client message type %u (rfbClientCutText)", rfbClientCutText);
     buf[1] = 0;
     buf[2] = 0;
     buf[3] = 0;
     
-    int32_t lenVal = htonl(-8);
+    int32_t lenVal = htonl(-16);
     memcpy(buf + 4, &lenVal, 4);
     
-    uint32_t flagsVal = htonl(0x1B000001);
+    uint32_t flagsVal = htonl(rfbExtClipCaps | rfbExtClipRequest | rfbExtClipNotify | rfbExtClipProvide |
+                              rfbExtClipUTF8 | rfbExtClipHTML | rfbExtClipDIB);
     memcpy(buf + 8, &flagsVal, 4);
     
-    uint32_t sizeVal = htonl(0);
-    memcpy(buf + 12, &sizeVal, 4);
+    uint32_t zeroSizes[3] = { 0, 0, 0 };
+    memcpy(buf + 12, zeroSizes, sizeof(zeroSizes));
     
-    [self writeBytes:buf length:16];
+    [self writeBytes:buf length:sizeof(buf)];
 }
 
 - (void)sendClipboardRequest
 {
+    [self sendClipboardRequestForFormats:rfbExtClipUTF8];
+}
+
+- (void)sendClipboardRequestForFormats:(uint32_t)formatsMask
+{
+    uint32_t masked = formatsMask & (rfbExtClipUTF8 | rfbExtClipHTML | rfbExtClipDIB);
+    if (masked == 0)
+        return;
+
     unsigned char buf[12];
     buf[0] = rfbClientCutText;
     DiagnosticLog(DiagnosticLogLevelBasic, @"RFBConnection sendType: sent client message type %u (rfbClientCutText)", rfbClientCutText);
@@ -881,7 +987,7 @@ static NSData *compressZlib(NSData *uncompressedData) {
     int32_t lenVal = htonl(-4);
     memcpy(buf + 4, &lenVal, 4);
     
-    uint32_t flagsVal = htonl(0x02000001);
+    uint32_t flagsVal = htonl(rfbExtClipRequest | masked);
     memcpy(buf + 8, &flagsVal, 4);
     
     [self writeBytes:buf length:12];
@@ -889,6 +995,11 @@ static NSData *compressZlib(NSData *uncompressedData) {
 
 - (void)sendClipboardNotify:(BOOL)available
 {
+    [self sendClipboardNotifyForFormats:(available ? rfbExtClipUTF8 : 0u)];
+}
+
+- (void)sendClipboardNotifyForFormats:(uint32_t)formatsMask
+{
     unsigned char buf[12];
     buf[0] = rfbClientCutText;
     DiagnosticLog(DiagnosticLogLevelBasic, @"RFBConnection sendType: sent client message type %u (rfbClientCutText)", rfbClientCutText);
@@ -899,7 +1010,7 @@ static NSData *compressZlib(NSData *uncompressedData) {
     int32_t lenVal = htonl(-4);
     memcpy(buf + 4, &lenVal, 4);
     
-    uint32_t flagsVal = htonl(0x08000000 | (available ? 0x00000001 : 0));
+    uint32_t flagsVal = htonl(rfbExtClipNotify | (formatsMask & 0x0000FFFFu));
     memcpy(buf + 8, &flagsVal, 4);
     
     [self writeBytes:buf length:12];
@@ -907,76 +1018,122 @@ static NSData *compressZlib(NSData *uncompressedData) {
 
 - (void)sendClipboardProvide:(NSString *)str
 {
-    NSData *utf8Data = [str dataUsingEncoding:NSUTF8StringEncoding];
-    if (!utf8Data) {
-        return;
-    }
-    
+    localClipboardSnapshot = [[ClipboardSnapshot alloc] initWithPlainText:str
+                                                               htmlString:nil
+                                                          sourceImageData:nil];
+    [self sendClipboardProvideForFormats:rfbExtClipUTF8];
+}
+
+- (void)sendClipboardProvideForFormats:(uint32_t)formatsMask
+{
+    ClipboardSnapshot *snapshot = localClipboardSnapshot;
+    if (!snapshot)
+        snapshot = [ClipboardCodec snapshotFromPasteboard:[NSPasteboard generalPasteboard]];
+
     NSMutableData *payload = [NSMutableData data];
-    uint32_t utf8Len = htonl((uint32_t)[utf8Data length]);
-    [payload appendBytes:&utf8Len length:4];
-    [payload appendData:utf8Data];
-    
-    NSData *compressed = compressZlib(payload);
-    if (!compressed) {
-        NSLog(@"Failed to compress clipboard data");
-        return;
+    uint32_t providedMask = 0;
+
+    for (int bit = 0; bit < 16; bit++)
+    {
+        uint32_t fmtBit = (1u << bit);
+        if ((formatsMask & fmtBit) == 0)
+            continue;
+
+        NSData *itemData = nil;
+        if (fmtBit == rfbExtClipUTF8)
+            itemData = [snapshot utf8CrLfData];
+        else if (fmtBit == rfbExtClipHTML)
+            itemData = [snapshot cfHtmlData];
+        else if (fmtBit == rfbExtClipDIB && ![snapshot hasText])
+            itemData = [snapshot dibData];
+
+        if (itemData && [itemData length] > 0 && [payload length] + 4 + [itemData length] <= kClipboardCodecMaxPayloadBytes)
+        {
+            uint32_t itemLenBE = htonl((uint32_t)[itemData length]);
+            [payload appendBytes:&itemLenBE length:4];
+            [payload appendData:itemData];
+            providedMask |= fmtBit;
+        }
     }
-    
-    unsigned int msgSz = (unsigned int)(12 + [compressed length]);
-    unsigned char *buf = malloc(msgSz);
-    if (!buf) {
-        NSLog(@"Out of memory allocating clipboard send buffer");
-        return;
+
+    if (providedMask != 0 && [payload length] > 0)
+    {
+        NSData *compressed = compressZlib(payload);
+        if (compressed && [compressed length] > 0)
+        {
+            unsigned int msgSz = (unsigned int)(12 + [compressed length]);
+            unsigned char *buf = malloc(msgSz);
+            if (buf)
+            {
+                buf[0] = rfbClientCutText;
+                DiagnosticLog(DiagnosticLogLevelBasic, @"RFBConnection sendType: sent client message type %u (rfbClientCutText)", rfbClientCutText);
+                buf[1] = 0;
+                buf[2] = 0;
+                buf[3] = 0;
+
+                int32_t lenVal = htonl(-(4 + (int32_t)[compressed length]));
+                memcpy(buf + 4, &lenVal, 4);
+
+                uint32_t flagsVal = htonl(rfbExtClipProvide | providedMask);
+                memcpy(buf + 8, &flagsVal, 4);
+
+                memcpy(buf + 12, [compressed bytes], [compressed length]);
+                [self writeBytes:buf length:msgSz];
+                free(buf);
+            }
+        }
     }
-    
-    buf[0] = rfbClientCutText;
-    DiagnosticLog(DiagnosticLogLevelBasic, @"RFBConnection sendType: sent client message type %u (rfbClientCutText)", rfbClientCutText);
-    buf[1] = 0;
-    buf[2] = 0;
-    buf[3] = 0;
-    
-    int32_t lenVal = htonl(-(4 + (int32_t)[compressed length]));
-    memcpy(buf + 4, &lenVal, 4);
-    
-    uint32_t flagsVal = htonl(0x10000001);
-    memcpy(buf + 8, &flagsVal, 4);
-    
-    memcpy(buf + 12, [compressed bytes], [compressed length]);
-    
-    [self writeBytes:buf length:msgSz];
-    free(buf);
+
+    if (pendingAutoPaste)
+    {
+        [self triggerPendingAutoPasteIfNeeded];
+    }
+}
+
+- (void)recordRemotePasteboardChangeCount:(NSInteger)changeCount
+{
+    lastSyncedPasteboardChangeCount = changeCount;
+    hasSyncedPasteboard = YES;
 }
 
 - (void)sendPasteboardToServer:(NSPasteboard *)pb
 {
-    if (handshaker != nil) {
+    [self sendPasteboardToServer:pb force:NO];
+}
+
+- (void)sendPasteboardToServer:(NSPasteboard *)pb force:(BOOL)force
+{
+    if (handshaker != nil || [server_ viewOnly]) {
         return;
     }
 
-    NSString    *str = [pb stringForType:NSPasteboardTypeString];
-    
+    NSPasteboard *generalPB = [NSPasteboard generalPasteboard];
+    if (!force && pb == generalPB) {
+        NSInteger currentCount = [generalPB changeCount];
+        if (hasSyncedPasteboard && currentCount == lastSyncedPasteboardChangeCount) {
+            return;
+        }
+    }
+
+    ClipboardSnapshot *snapshot = [ClipboardCodec snapshotFromPasteboard:pb];
+    if (pb == generalPB) {
+        lastSyncedPasteboardChangeCount = [generalPB changeCount];
+        hasSyncedPasteboard = YES;
+    }
+    localClipboardSnapshot = snapshot;
+
     if (serverSupportsExtendedClipboard) {
-        [self sendClipboardNotify:(str != nil && [str length] > 0)];
+        uint32_t availMask = [self extendedClipboardFormatMaskForSnapshot:snapshot];
+        [self sendClipboardNotifyForFormats:availMask];
         return;
     }
-    
-    const char  *cStr = [str cStringUsingEncoding:NSISOLatin1StringEncoding];
 
-#if 0 // just don't send if not convertible
-    if (cStr == NULL) {
-        NSBeginAlertSheet(NSLocalizedString(@"PasteConversionHeader", nil), 
-                          NSLocalizedString(@"PasteAnyways", nil),
-                          NSLocalizedString(@"Cancel", nil), nil,
-                          [rfbView window], self,
-                          @selector(pasteConfirmation:returnCode:contextInfo:),
-                          nil, (__bridge_retained void *)str, /* Balanced by __bridge_transfer
-                                                               * in pasteConfirmation: */
-                          NSLocalizedString(@"PasteConversionBody", nil));
-    } else
-#else
+    NSString *str = [snapshot plainText];
+    if (!str)
+        return;
+
+    const char *cStr = [str cStringUsingEncoding:NSISOLatin1StringEncoding];
     if (cStr != NULL)
-#endif
         [self sendStringToServersClipboard:cStr length:(unsigned int)strlen(cStr)];
 }
 

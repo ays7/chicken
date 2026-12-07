@@ -87,6 +87,7 @@ ConnectionWaiterDelegate>
     NSMutableArray                  *_companionWindows;
     FullScreenControlBarController  *_fullScreenBarController;
     NSMutableArray<FullScreenControlBarController *> *_companionFullScreenBarControllers;
+    NSTimer                         *_pasteboardPollTimer;
 }
 
 - (id)initWithConnection:(id<RemoteConnection>)conn;
@@ -108,7 +109,6 @@ ConnectionWaiterDelegate>
 - (void)resize:(NSSize)size;
 
 - (void)paste:(id)sender;
-- (IBAction)sendPasteboardToServer:(id)sender;
 - (void)terminateConnection:(NSString*)aReason;
 - (void)authenticationFailed:(NSString *)aReason;
 - (void)promptForPassword;

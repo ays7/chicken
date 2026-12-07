@@ -227,6 +227,7 @@
 		FA0000000000000000000001 /* TouchBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000002 /* TouchBarController.m */; };
 		FA0000000000000000000004 /* FullScreenControlBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000005 /* FullScreenControlBarController.m */; };
 		FA0000000000000000000007 /* ConnectionShortcutRecorderView.m in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000008 /* ConnectionShortcutRecorderView.m */; };
+		FA0000000000000000000010 /* ClipboardCodec.m in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000011 /* ClipboardCodec.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -468,6 +469,8 @@
 		FA0000000000000000000006 /* FullScreenControlBarController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FullScreenControlBarController.h; sourceTree = "<group>"; };
 		FA0000000000000000000008 /* ConnectionShortcutRecorderView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ConnectionShortcutRecorderView.m; sourceTree = "<group>"; };
 		FA0000000000000000000009 /* ConnectionShortcutRecorderView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ConnectionShortcutRecorderView.h; sourceTree = "<group>"; };
+		FA0000000000000000000011 /* ClipboardCodec.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ClipboardCodec.m; sourceTree = "<group>"; };
+		FA0000000000000000000012 /* ClipboardCodec.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ClipboardCodec.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -719,6 +722,8 @@
 				FA0000000000000000000006 /* FullScreenControlBarController.h */,
 				FA0000000000000000000008 /* ConnectionShortcutRecorderView.m */,
 				FA0000000000000000000009 /* ConnectionShortcutRecorderView.h */,
+				FA0000000000000000000011 /* ClipboardCodec.m */,
+				FA0000000000000000000012 /* ClipboardCodec.h */,
 				DA22199716BC615600410C5A /* CommandLineConnection.h */,
 				DA22199816BC615600410C5A /* CommandLineConnection.m */,
 				DA78379712DE159800F1893E /* SshWaiter.h */,
@@ -1057,6 +1062,7 @@
 				FA0000000000000000000001 /* TouchBarController.m in Sources */,
 				FA0000000000000000000004 /* FullScreenControlBarController.m in Sources */,
 				FA0000000000000000000007 /* ConnectionShortcutRecorderView.m in Sources */,
+				FA0000000000000000000010 /* ClipboardCodec.m in Sources */,
 				7F7A942705E71B5C00E20416 /* ByteBlockReader.m in Sources */,
 				7F7A942805E71B5C00E20416 /* ByteReader.m in Sources */,
 				7F7A942905E71B5C00E20416 /* CARD16Reader.m in Sources */,

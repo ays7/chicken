@@ -95,17 +95,12 @@
       <li><strong>VNC / RFB</strong>: On VNC servers supporting the Extended Desktop Size protocol extension, resizing the session window sends a desktop geometry update to resize the remote framebuffer on the fly.</li>
     </ul>
 
-    <h2 id="clipboard">Clipboard Sharing &amp; UTF-8 Extended Clipboard</h2>
-    <p>Legacy VNC clients were notoriously restricted to Latin-1 ASCII text. Chicken Fork modernizes clipboard exchange with full <strong>UTF-8 Extended Clipboard</strong> support:</p>
+    <h2 id="clipboard">Clipboard Sharing (Text, HTML &amp; Images)</h2>
+    <p>Legacy VNC clients were notoriously restricted to Latin-1 ASCII text. Chicken Fork modernizes clipboard exchange with full bidirectional synchronization for <strong>Unicode text, HTML rich text, and images</strong> across both <strong>VNC Extended Clipboard</strong> and <strong>RDP (<code>cliprdr</code>)</strong>:</p>
     <ul>
-      <li><strong>Full Unicode Support</strong>: Seamlessly copy and paste international text, accented characters, Chinese/Japanese/Korean scripts, and emoji between macOS and remote sessions.</li>
-      <li><strong>Automatic Focus Synchronization</strong>: Chicken Fork automatically synchronizes the local macOS clipboard with the remote session when the session window gains focus, or right before sending middle-click events.</li>
-      <li><strong>Paste Options</strong>:
-        <ul>
-          <li><strong>Paste (<kbd>⌘</kbd> + <kbd>V</kbd>)</strong>: Simulates keyboard strokes typing the local clipboard text into the active remote application. Useful when pasting into terminals that intercept clipboard shortcuts.</li>
-          <li><strong>Paste to Remote Clipboard</strong>: Injects text directly into the remote operating system's internal clipboard without typing.</li>
-        </ul>
-      </li>
+      <li><strong>Text, HTML &amp; Images</strong>: Seamlessly copy and paste international text, emoji, formatted HTML (rich text, links, and tables), screenshots (<kbd>⌘</kbd> + <kbd>⌃</kbd> + <kbd>⇧</kbd> + <kbd>4</kbd>), and images—including single image files copied or dragged from Finder—between macOS and remote sessions.</li>
+      <li><strong>Automatic Live &amp; Focus Synchronization</strong>: Chicken Fork automatically synchronizes local macOS clipboard changes with the active remote session on connect, window focus, middle-click (VNC), and live background change detection while the session window is active.</li>
+      <li><strong>Drag-and-Drop &amp; Paste (<kbd>⌘</kbd> + <kbd>V</kbd>)</strong>: Dropping text, HTML, or an image onto a session window—or choosing <strong>Edit &rarr; Paste</strong>—syncs the item to the remote clipboard and automatically pastes it (with classic keystroke-typing fallback for plain text on legacy VNC servers).</li>
     </ul>
 
     <h2 id="fullscreen">Fullscreen Spaces &amp; Space Management</h2>

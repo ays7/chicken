@@ -24,6 +24,7 @@
 #import "CARD32Reader.h"
 #import "RFBConnection.h"
 #import "RFBProtocol.h"
+#import "ClipboardCodec.h"
 #import <zlib.h>
 
 static NSData *decompressZlib(NSData *compressedData) {
@@ -45,21 +46,27 @@ static NSData *decompressZlib(NSData *compressedData) {
     int status = Z_OK;
     
     while (strm.avail_in > 0) {
-        strm.next_out = buffer;
-        strm.avail_out = sizeof(buffer);
-        status = inflate(&strm, Z_SYNC_FLUSH);
-        
-        if (status == Z_OK || status == Z_STREAM_END) {
-            [decompressed appendBytes:buffer length:(sizeof(buffer) - strm.avail_out)];
-        } else if (status == Z_BUF_ERROR) {
-            if (strm.avail_in == 0) {
+        do {
+            strm.next_out = buffer;
+            strm.avail_out = sizeof(buffer);
+            status = inflate(&strm, Z_SYNC_FLUSH);
+
+            if (status == Z_OK || status == Z_STREAM_END) {
+                NSUInteger produced = sizeof(buffer) - strm.avail_out;
+                if ([decompressed length] + produced > kClipboardCodecMaxPayloadBytes) {
+                    inflateEnd(&strm);
+                    return nil;
+                }
+                [decompressed appendBytes:buffer length:produced];
+            } else if (status == Z_BUF_ERROR) {
                 break;
+            } else {
+                NSLog(@"decompressZlib: inflate failed with status %d", status);
+                inflateEnd(&strm);
+                return nil;
             }
-        } else {
-            NSLog(@"decompressZlib: inflate failed with status %d", status);
-            break;
-        }
-        
+        } while (strm.avail_out == 0 && status != Z_STREAM_END);
+
         if (status == Z_STREAM_END) {
             break;
         }
@@ -152,29 +159,35 @@ static NSData *decompressZlib(NSData *compressedData) {
     
     uint32_t action = flags & 0xFF000000;
     
-    if (action & 0x01000000) { // clipboardCaps
+    if (action & rfbExtClipCaps) { // clipboardCaps
         [connection setServerSupportsExtendedClipboard:YES];
         [connection setServerClipboardFlags:flags];
         [connection sendClipboardCaps];
+        [connection sendPasteboardToServer:[NSPasteboard generalPasteboard]];
         [protocol messageReaderDone];
     }
-    else if (action & 0x02000000) { // clipboardRequest
+    else if (action & rfbExtClipRequest) { // clipboardRequest
         if (![connection viewOnly]) {
-            NSPasteboard *pb = [NSPasteboard generalPasteboard];
-            NSString *str = [pb stringForType:NSPasteboardTypeString];
-            if (str) {
-                [connection sendClipboardProvide:str];
-            }
+            [connection sendClipboardProvideForFormats:(flags & 0x0000FFFFu)];
         }
         [protocol messageReaderDone];
     }
-    else if (action & 0x08000000) { // clipboardNotify
-        if (flags & 1) { // clipboardUTF8
-            [connection sendClipboardRequest];
+    else if (action & rfbExtClipNotify) { // clipboardNotify
+        if (![connection viewOnly]) {
+            uint32_t avail = flags & 0x0000FFFFu;
+            uint32_t reqMask = 0;
+            if (avail & rfbExtClipUTF8)
+                reqMask |= rfbExtClipUTF8;
+            if (avail & rfbExtClipHTML)
+                reqMask |= rfbExtClipHTML;
+            if (reqMask == 0 && (avail & rfbExtClipDIB))
+                reqMask |= rfbExtClipDIB;
+            if (reqMask != 0)
+                [connection sendClipboardRequestForFormats:reqMask];
         }
         [protocol messageReaderDone];
     }
-    else if (action & 0x10000000) { // clipboardProvide
+    else if (action & rfbExtClipProvide) { // clipboardProvide
         NSData *compressed = [content subdataWithRange:NSMakeRange(4, [content length] - 4)];
         NSData *decompressed = decompressZlib(compressed);
         if (!decompressed) {
@@ -182,37 +195,54 @@ static NSData *decompressZlib(NSData *compressedData) {
             [protocol messageReaderDone];
             return;
         }
-        
-        unsigned int offset = 0;
+
+        NSString *pendingText = nil;
+        NSString *pendingHtml = nil;
+        NSData *pendingPng = nil;
+
+        NSUInteger totalLen = [decompressed length];
+        NSUInteger offset = 0;
         for (int i = 0; i < 16; i++) {
-            if (flags & (1 << i)) {
-                if (offset + 4 > [decompressed length]) {
+            uint32_t fmtBit = (1u << i);
+            if (flags & fmtBit) {
+                if (offset + 4 > totalLen) {
                     break;
                 }
                 uint32_t itemLen;
                 [decompressed getBytes:&itemLen range:NSMakeRange(offset, 4)];
                 itemLen = ntohl(itemLen);
                 offset += 4;
-                
-                if (offset + itemLen > [decompressed length]) {
+
+                if (itemLen > totalLen - offset) {
                     break;
                 }
-                
-                if ((1 << i) == 1) { // clipboardUTF8
-                    NSData *utf8Data = [decompressed subdataWithRange:NSMakeRange(offset, itemLen)];
-                    const char *bytes = [utf8Data bytes];
-                    NSUInteger len = [utf8Data length];
-                    if (len > 0 && bytes[len - 1] == '\0') {
-                        len--;
-                    }
-                    NSString *str = [[NSString alloc] initWithBytes:bytes length:len encoding:NSUTF8StringEncoding];
-                    if (str) {
-                        [self setText:str];
-                        return;
-                    }
+
+                NSData *itemData = [decompressed subdataWithRange:NSMakeRange(offset, itemLen)];
+                if (fmtBit == rfbExtClipUTF8) {
+                    pendingText = [ClipboardCodec stringFromUtf8ClipboardData:itemData];
+                } else if (fmtBit == rfbExtClipHTML) {
+                    pendingHtml = [ClipboardCodec htmlStringFromCfHtmlData:itemData];
+                } else if (fmtBit == rfbExtClipDIB) {
+                    pendingPng = [ClipboardCodec pngDataFromDibData:itemData];
                 }
                 offset += itemLen;
             }
+        }
+
+        if (![connection viewOnly] && (pendingText || pendingHtml || pendingPng)) {
+            RFBConnection *conn = connection;
+            void (^applyBlock)(void) = ^{
+                NSPasteboard *pb = [NSPasteboard generalPasteboard];
+                NSInteger newCount = [ClipboardCodec writeText:pendingText
+                                                          html:pendingHtml
+                                                       pngData:pendingPng
+                                                  toPasteboard:pb];
+                [conn recordRemotePasteboardChangeCount:newCount];
+            };
+            if ([NSThread isMainThread])
+                applyBlock();
+            else
+                dispatch_async(dispatch_get_main_queue(), applyBlock);
         }
         [protocol messageReaderDone];
     }
@@ -228,6 +258,7 @@ static NSData *decompressZlib(NSData *compressedData) {
 
         [pb declareTypes:[NSArray arrayWithObject:NSPasteboardTypeString] owner:nil];
         [pb setString:aText forType:NSPasteboardTypeString];
+        [connection recordRemotePasteboardChangeCount:[pb changeCount]];
     }
     [protocol messageReaderDone];
 }

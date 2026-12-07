@@ -23,6 +23,7 @@
 
 @class ByteBlockReader;
 @class ByteReader;
+@class ClipboardSnapshot;
 @class EventFilter;
 @class FrameBuffer;
 @class Profile;
@@ -41,6 +42,16 @@
 #define RFB_SHARED		@"Shared"
 
 #define RFB_PORT		5900
+
+#define rfbExtClipUTF8      (1u << 0)
+#define rfbExtClipRTF       (1u << 1)
+#define rfbExtClipHTML      (1u << 2)
+#define rfbExtClipDIB       (1u << 3)
+#define rfbExtClipCaps      0x01000000u
+#define rfbExtClipRequest   0x02000000u
+#define rfbExtClipPeek      0x04000000u
+#define rfbExtClipNotify    0x08000000u
+#define rfbExtClipProvide   0x10000000u
 
 #define	DEFAULT_HOST	@"localhost"
 
@@ -96,6 +107,11 @@
     BOOL            serverSupportsExtendedClipboard;
     uint32_t        serverClipboardFlags;
     BOOL            isAppleServer;
+    ClipboardSnapshot *localClipboardSnapshot;
+    NSInteger       lastSyncedPasteboardChangeCount;
+    BOOL            hasSyncedPasteboard;
+    BOOL            pendingAutoPaste;
+    NSTimer         *autoPasteFallbackTimer;
 }
 
 - (id)initWithFileHandle:(NSFileHandle*)file server:(id<IServerData>)server;
@@ -115,6 +131,7 @@
 
 - (BOOL)pasteFromPasteboard:(NSPasteboard*)pb;
 - (void)sendPasteboardToServer:(NSPasteboard *)pb;
+- (void)sendPasteboardToServer:(NSPasteboard *)pb force:(BOOL)force;
 - (void)setServerVersion:(NSData*)aVersion;
 - (void)setCursor: (NSCursor *)aCursor;
 - (BOOL)serverSupportsSetDesktopSize;
@@ -172,8 +189,12 @@
 - (void)setServerClipboardFlags:(uint32_t)flags;
 - (void)sendClipboardCaps;
 - (void)sendClipboardRequest;
+- (void)sendClipboardRequestForFormats:(uint32_t)formatsMask;
 - (void)sendClipboardNotify:(BOOL)available;
+- (void)sendClipboardNotifyForFormats:(uint32_t)formatsMask;
 - (void)sendClipboardProvide:(NSString *)str;
+- (void)sendClipboardProvideForFormats:(uint32_t)formatsMask;
+- (void)recordRemotePasteboardChangeCount:(NSInteger)changeCount;
 
 - (void)installMouseMovedTrackingRect;
 - (void)removeMouseMovedTrackingRect;

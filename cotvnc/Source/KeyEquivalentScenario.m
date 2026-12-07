@@ -119,6 +119,8 @@
 		NSNumber *modifiers = [NSNumber numberWithUnsignedLong: [keyEquivalent modifiers]];
 		NSMenuItem *menuItem = [entry menuItem];
 		NSString *title = [menuItem title];
+		if (!title)
+			continue;
 		NSDictionary *plistEntry = [NSDictionary dictionaryWithObjectsAndKeys:
 			characters,		@"Characters", 
 			modifiers,		@"Modifiers", 

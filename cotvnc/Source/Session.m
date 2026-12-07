@@ -74,10 +74,23 @@ enum {
 - (void)startTimerForReconnectSheet;
 
 - (void)displayPasswordSheet;
+- (void)_startPasteboardPollTimer;
+- (void)_stopPasteboardPollTimer;
 
 @end
 
 @implementation Session
+
++ (NSArray<NSPasteboardType> *)_supportedDragTypes
+{
+    return @[
+        NSPasteboardTypeString,
+        NSPasteboardTypeHTML,
+        NSPasteboardTypePNG,
+        NSPasteboardTypeTIFF,
+        NSPasteboardTypeFileURL
+    ];
+}
 
 - (id)initWithConnection:(id<RemoteConnection>)aConnection
 {
@@ -105,7 +118,7 @@ enum {
     _nibTopLevelObjects = tlo;
     _companionWindows = [[NSMutableArray alloc] init];
     _companionFullScreenBarControllers = [[NSMutableArray alloc] init];
-    [rfbView registerForDraggedTypes:[NSArray arrayWithObjects:NSPasteboardTypeString, NSPasteboardTypeFileURL, nil]];
+    [rfbView registerForDraggedTypes:[Session _supportedDragTypes]];
 
     password = [connection password];
 
@@ -141,6 +154,7 @@ enum {
 
 - (void)dealloc
 {
+    [self _stopPasteboardPollTimer];
     [self _detachAllFullScreenBars];
     _fullScreenBarController = nil;
     _companionFullScreenBarControllers = nil;
@@ -294,6 +308,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 
 - (void)connectionProblem
 {
+    [self _stopPasteboardPollTimer];
     [self _detachAllFullScreenBars];
     [self hideCompanionWindows];
     [rfbView setDelegate:nil];
@@ -304,6 +319,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 
 - (void)endSession
 {
+    [self _stopPasteboardPollTimer];
     [self _detachAllFullScreenBars];
     [self hideCompanionWindows];
     [sshTunnel close];
@@ -536,6 +552,8 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
             [(NSMenuItem *)item setState:(_scaleMode == SessionScaleModeActualSize) ? NSControlStateValueOn : NSControlStateValueOff];
         }
         return [self _supportsScalingModes];
+    } else if (action == @selector(paste:)) {
+        return ![self viewOnly] && connection != nil;
     } else {
         return [self respondsToSelector:action];
     }
@@ -991,6 +1009,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
             [compView setFrameBuffer:[connection frameBuffer]];
             [compView setFrame:NSMakeRect(0, 0, sf.size.width, sf.size.height)];
             [compView setMonitorOrigin:bufOrigin];
+            [compView registerForDraggedTypes:[Session _supportedDragTypes]];
             [compWin setContentView:compView];
 
             [compWin orderFrontRegardless];
@@ -1327,6 +1346,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     [window makeKeyAndOrderFront:self];
     [NSApp activateIgnoringOtherApps:YES];
     [window display];
+    [self _startPasteboardPollTimer];
 
     if (_enteringInitialFullscreen) {
         [window toggleFullScreen:nil];
@@ -1602,14 +1622,50 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     [connection writeBuffer];
 }
 
+- (void)_startPasteboardPollTimer
+{
+    if (_pasteboardPollTimer || [self viewOnly])
+        return;
+    _pasteboardPollTimer = [NSTimer scheduledTimerWithTimeInterval:0.5
+                                                            target:self
+                                                          selector:@selector(_pollPasteboardIfActive:)
+                                                          userInfo:nil
+                                                           repeats:YES];
+}
+
+- (void)_stopPasteboardPollTimer
+{
+    [_pasteboardPollTimer invalidate];
+    _pasteboardPollTimer = nil;
+}
+
+- (void)_pollPasteboardIfActive:(NSTimer *)timer
+{
+    if (!connection || [self viewOnly])
+        return;
+
+    BOOL isSessionKey = (window && [window isKeyWindow]);
+    if (!isSessionKey)
+    {
+        for (NSWindow *cw in _companionWindows)
+        {
+            if ([cw isKeyWindow])
+            {
+                isSessionKey = YES;
+                break;
+            }
+        }
+    }
+
+    if (isSessionKey)
+    {
+        [connection sendPasteboardToServer:[NSPasteboard generalPasteboard]];
+    }
+}
+
 - (void)paste:(id)sender
 {
     [connection pasteFromPasteboard:[NSPasteboard generalPasteboard]];
-}
-
-- (void)sendPasteboardToServer:(id)sender
-{
-    [connection sendPasteboardToServer:[NSPasteboard generalPasteboard]];
 }
 
 /* --------------------------------------------------------------------------------- */
@@ -1663,6 +1719,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 
 - (void)windowWillClose:(NSNotification *)aNotification
 {
+    [self _stopPasteboardPollTimer];
     [self _detachAllFullScreenBars];
     [self saveCurrentWindowFrame];
     [self hideCompanionWindows];

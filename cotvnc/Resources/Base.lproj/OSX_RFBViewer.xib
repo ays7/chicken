@@ -224,12 +224,6 @@
                                     <action selector="paste:" target="-1" id="1318"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Paste to Remote Clipboard" id="1513">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="sendPasteboardToServer:" target="-1" id="1514"/>
-                                </connections>
-                            </menuItem>
                             <menuItem title="Delete" id="1312">
                                 <connections>
                                     <action selector="delete:" target="-1" id="1322"/>

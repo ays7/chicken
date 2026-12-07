@@ -94,6 +94,8 @@ typedef NS_ENUM(NSInteger, RemoteProtocol) {
 - (void)setRememberPassword: (BOOL)rememberPassword;
 - (int)rdpAudioMode;
 - (void)setRdpAudioMode:(int)mode;
+- (BOOL)rdpRedirectClipboard;
+- (void)setRdpRedirectClipboard:(BOOL)flag;
 - (BOOL)shortcutEnabled;
 - (void)setShortcutEnabled:(BOOL)enabled;
 - (NSString *)shortcutCharacters;

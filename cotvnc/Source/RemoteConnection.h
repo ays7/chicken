@@ -52,6 +52,7 @@
 
 - (BOOL)pasteFromPasteboard:(NSPasteboard *)pasteboard;
 - (void)sendPasteboardToServer:(NSPasteboard *)pasteboard;
+- (void)sendPasteboardToServer:(NSPasteboard *)pasteboard force:(BOOL)force;
 
 - (void)mouseAt:(NSPoint)thePoint buttons:(unsigned int)mask;
 - (void)mouseClickedAt:(NSPoint)thePoint buttons:(unsigned int)mask;

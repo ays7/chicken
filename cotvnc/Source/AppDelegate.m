@@ -278,6 +278,7 @@
         BOOL useAllScreens = NO;
         BOOL useRetina = NO;
         int rdpScaleFactor = 0;
+        BOOL redirectClipboard = YES;
 
         if (content)
         {
@@ -338,6 +339,11 @@
                             rdpScaleFactor = 0;
                     }
                 }
+                else if ([line hasPrefix:@"redirectclipboard:i:"])
+                {
+                    NSString *clipStr = [line substringFromIndex:[@"redirectclipboard:i:" length]];
+                    redirectClipboard = ([clipStr intValue] != 0);
+                }
             }
         }
 
@@ -348,6 +354,7 @@
         [server setUseAllScreens:useAllScreens];
         [server setUseRetina:useRetina];
         [server setRdpScaleFactor:rdpScaleFactor];
+        [server setRdpRedirectClipboard:redirectClipboard];
         if (host)
         {
             [server setHostAndPort:host];

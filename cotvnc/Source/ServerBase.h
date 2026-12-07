@@ -48,6 +48,7 @@
     NSString  *_sshUser;
 
     int       _rdpAudioMode; // 0 = play locally, 1 = play on server, 2 = do not play
+    BOOL      _rdpRedirectClipboard;
 
     BOOL                 _shortcutEnabled;
     NSString            *_shortcutCharacters;
@@ -69,6 +70,7 @@
 - (int)port;
 - (bool)shared;
 - (int)rdpAudioMode;
+- (BOOL)rdpRedirectClipboard;
 
 - (bool)viewOnly;
 - (bool)fullscreen;
@@ -89,6 +91,7 @@
 - (void)setRemoteProtocol: (RemoteProtocol)protocol;
 - (void)setUsername: (NSString*)username;
 - (void)setRdpAudioMode:(int)mode;
+- (void)setRdpRedirectClipboard:(BOOL)flag;
 - (void)setDisplay: (int)display;
 - (void)setShared: (bool)shared;
 - (void)setPort: (int)port;

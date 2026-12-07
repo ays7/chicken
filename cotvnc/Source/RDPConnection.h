@@ -9,6 +9,7 @@
 #import "RemoteConnection.h"
 #import "IServerData.h"
 
+@class ClipboardSnapshot;
 @class EventFilter;
 @class RDPFrameBuffer;
 @class Session;
@@ -52,6 +53,20 @@
     NSTrackingRectTag _mouseMovedTrackingTag;
     uint16_t lastSentMouseX;
     uint16_t lastSentMouseY;
+
+    NSLock *clipboardLock;
+    ClipboardSnapshot *localClipboardSnapshot;
+    NSInteger lastSyncedPasteboardChangeCount;
+    BOOL hasSyncedPasteboard;
+    BOOL pendingAutoPaste;
+    NSTimer *autoPasteFallbackTimer;
+
+    NSMutableArray<NSNumber *> *remoteClipboardRequestQueue;
+    uint32_t remoteClipboardCurrentFormatId;
+    NSMutableDictionary<NSNumber *, NSString *> *serverFormatNamesById;
+    NSString *remoteClipboardPendingText;
+    NSString *remoteClipboardPendingHtml;
+    NSData *remoteClipboardPendingPngData;
 }
 
 - (id)initWithFileHandle:(NSFileHandle *)file server:(id<IServerData>)server;

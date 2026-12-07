@@ -19,7 +19,7 @@ Chicken Fork has undergone significant modernization to enhance stability, displ
 * **Native Microsoft Remote Desktop (RDP) Support (2026.11 / 2026.12)**: Full RDP client powered by FreeRDP 3.x and OpenSSL 4.x, with NLA/CredSSP, TLS, Apple VideoToolbox H.264 decoding, audio output, multi-monitor fullscreen, and `.rdp` / `rdp://` support.
 * **Dynamic Desktop Resizing**: Automatically resizes the remote desktop to match your macOS window or fullscreen layout on compatible VNC and RDP hosts.
 * **Retina & High-DPI Support**: Opt-in native Retina resolution and Windows DPI scaling (`Auto`, `100%`, `150%`, `200%`) for RDP sessions, with dynamic `2x` ↔ `1x` display migration and per-monitor DPI.
-* **Seamless Clipboard Sync**: Automatic bidirectional clipboard synchronization with UTF-8 / Unicode support across both VNC and RDP.
+* **Seamless Clipboard Sync**: Automatic bidirectional clipboard synchronization for Unicode text, HTML rich text, and images across both VNC (Extended Clipboard) and RDP (`cliprdr`).
 
 
 ### ⚙️ Architecture & Build Modernization
