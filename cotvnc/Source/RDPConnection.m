@@ -23,6 +23,7 @@
 #include "keysymdef.h"
 
 #include <freerdp/freerdp.h>
+#include <freerdp/error.h>
 #include <freerdp/client.h>
 #include <freerdp/graphics.h>
 #include <freerdp/gdi/gdi.h>
@@ -445,6 +446,36 @@ enum {
     [workerThread start];
 }
 
+- (NSString *)_userFriendlyErrorMessageForCode:(UINT32)err fallback:(const char *)errStr
+{
+    switch (err)
+    {
+        case FREERDP_ERROR_CONNECT_LOGON_FAILURE:
+        case FREERDP_ERROR_CONNECT_WRONG_PASSWORD:
+        case FREERDP_ERROR_AUTHENTICATION_FAILED:
+            return NSLocalizedString(@"Incorrect username or password.", nil);
+        case FREERDP_ERROR_CONNECT_NO_OR_MISSING_CREDENTIALS:
+            return NSLocalizedString(@"Missing username or password.", nil);
+        case FREERDP_ERROR_CONNECT_ACCESS_DENIED:
+        case FREERDP_ERROR_CONNECT_LOGON_TYPE_NOT_GRANTED:
+            return NSLocalizedString(@"Access denied. This account may not have Remote Desktop permission.", nil);
+        case FREERDP_ERROR_CONNECT_PASSWORD_EXPIRED:
+        case FREERDP_ERROR_CONNECT_PASSWORD_CERTAINLY_EXPIRED:
+        case FREERDP_ERROR_CONNECT_PASSWORD_MUST_CHANGE:
+            return NSLocalizedString(@"Your password has expired and must be changed.", nil);
+        case FREERDP_ERROR_CONNECT_ACCOUNT_LOCKED_OUT:
+            return NSLocalizedString(@"Your account is locked out.", nil);
+        case FREERDP_ERROR_CONNECT_ACCOUNT_DISABLED:
+            return NSLocalizedString(@"Your account is disabled.", nil);
+        case FREERDP_ERROR_CONNECT_ACCOUNT_EXPIRED:
+            return NSLocalizedString(@"Your account has expired.", nil);
+        case FREERDP_ERROR_CONNECT_ACCOUNT_RESTRICTION:
+            return NSLocalizedString(@"Logon was denied due to an account restriction.", nil);
+        default:
+            return errStr ? [NSString stringWithFormat:@"%s (0x%08X)", errStr, err] : @"RDP connection failed";
+    }
+}
+
 - (void)threadMain:(id)arg
 {
     @autoreleasepool {
@@ -462,7 +493,7 @@ enum {
             const char *errName = freerdp_get_last_error_name(err);
             NSLog(@"[RDPConnection] Connect failed: error 0x%08X [%s] (%s)",
                   err, errName ? errName : "unknown", errStr ? errStr : "unknown");
-            NSString *reason = errStr ? [NSString stringWithFormat:@"%s (0x%08X)", errStr, err] : @"RDP connection failed";
+            NSString *reason = [self _userFriendlyErrorMessageForCode:err fallback:errStr];
             [self performSelectorOnMainThread:@selector(notifyDisconnected:) withObject:reason waitUntilDone:NO];
             return;
         }
