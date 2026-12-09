@@ -29,7 +29,10 @@
 #import "ChickenFork-Swift.h"
 #import <AppKit/AppKit.h>
 #import <arpa/inet.h>
+#import <ifaddrs.h>
+#import <net/if.h>
 #import <netinet/in.h>
+#import <unistd.h>
 
 #define RFB_PREFS_LOCATION  @"Library/Preferences/cotvnc.prefs"
 #define RFB_SERVER_LIST     @"ServerList"
@@ -659,8 +662,76 @@ static ServerDataManager* gInstance = nil;
     return s;
 }
 
+- (BOOL)_isLocalMachineService:(NSNetService *)service
+{
+    NSMutableSet<NSString *> *localHostKeys = [NSMutableSet set];
+    NSString *procHost = [self _normalizedHostKey:[[NSProcessInfo processInfo] hostName]];
+    if (procHost.length > 0) {
+        [localHostKeys addObject:procHost];
+    }
+    char hostBuf[256] = {0};
+    if (gethostname(hostBuf, sizeof(hostBuf) - 1) == 0) {
+        NSString *sysHost = [self _normalizedHostKey:[NSString stringWithUTF8String:hostBuf]];
+        if (sysHost.length > 0) {
+            [localHostKeys addObject:sysHost];
+        }
+    }
+
+    NSString *normHost = [self _normalizedHostKey:[service hostName]];
+    if (normHost.length > 0 && [localHostKeys containsObject:normHost]) {
+        return YES;
+    }
+
+    NSMutableSet<NSNumber *> *localIPv4s = [NSMutableSet set];
+    NSMutableSet<NSData *> *localIPv6s = [NSMutableSet set];
+    struct ifaddrs *ifaddr = NULL;
+    if (getifaddrs(&ifaddr) == 0 && ifaddr != NULL) {
+        for (struct ifaddrs *ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next) {
+            if (!ifa->ifa_addr || (ifa->ifa_flags & IFF_UP) == 0) continue;
+            if (ifa->ifa_addr->sa_family == AF_INET) {
+                const struct sockaddr_in *sin = (const struct sockaddr_in *)ifa->ifa_addr;
+                if (sin->sin_addr.s_addr != htonl(INADDR_ANY)) {
+                    [localIPv4s addObject:@(sin->sin_addr.s_addr)];
+                }
+            } else if (ifa->ifa_addr->sa_family == AF_INET6) {
+                const struct sockaddr_in6 *sin6 = (const struct sockaddr_in6 *)ifa->ifa_addr;
+                if (!IN6_IS_ADDR_UNSPECIFIED(&sin6->sin6_addr)) {
+                    [localIPv6s addObject:[NSData dataWithBytes:&sin6->sin6_addr length:sizeof(struct in6_addr)]];
+                }
+            }
+        }
+        freeifaddrs(ifaddr);
+    }
+
+    for (NSData *addrData in [service addresses]) {
+        if (addrData.length < sizeof(struct sockaddr)) continue;
+        const struct sockaddr *sa = (const struct sockaddr *)addrData.bytes;
+        if (sa->sa_family == AF_INET && addrData.length >= sizeof(struct sockaddr_in)) {
+            const struct sockaddr_in *sin = (const struct sockaddr_in *)sa;
+            uint32_t addrNet = sin->sin_addr.s_addr;
+            if ((ntohl(addrNet) >> 24) == 127 || [localIPv4s containsObject:@(addrNet)]) {
+                return YES;
+            }
+        } else if (sa->sa_family == AF_INET6 && addrData.length >= sizeof(struct sockaddr_in6)) {
+            const struct sockaddr_in6 *sin6 = (const struct sockaddr_in6 *)sa;
+            if (IN6_IS_ADDR_LOOPBACK(&sin6->sin6_addr)) {
+                return YES;
+            }
+            NSData *addrBytes = [NSData dataWithBytes:&sin6->sin6_addr length:sizeof(struct in6_addr)];
+            if ([localIPv6s containsObject:addrBytes]) {
+                return YES;
+            }
+        }
+    }
+
+    return NO;
+}
+
 - (BOOL)_shouldExcludeBonjourService:(NSNetService *)service
 {
+    if ([self _isLocalMachineService:service]) {
+        return YES;
+    }
     NSString *normName = [self _normalizedHostKey:[service name]];
     if (normName.length > 0 && [mExcludedVncNames containsObject:normName]) {
         return YES;
