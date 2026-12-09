@@ -132,10 +132,12 @@ ConnectionWaiterDelegate>
 - (void)windowDidResize:(NSNotification *)aNotification;
 - (void)windowDidMove:(NSNotification *)aNotification;
 - (void)windowDidChangeScreen:(NSNotification *)aNotification;
+- (void)windowWillEnterFullScreen:(NSNotification *)aNotification;
 - (void)windowDidEnterFullScreen:(NSNotification *)aNotification;
 - (void)windowWillExitFullScreen:(NSNotification *)aNotification;
 - (void)windowDidExitFullScreen:(NSNotification *)aNotification;
 - (void)windowDidFailToEnterFullScreen:(NSWindow *)window;
+- (NSRect)windowWillUseStandardFrame:(NSWindow *)sender defaultFrame:(NSRect)newFrame;
 
 - (id<RemoteConnection>)connection;
 - (BOOL)hasKeyWindow;

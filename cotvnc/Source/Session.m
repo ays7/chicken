@@ -69,6 +69,32 @@ enum {
 - (BOOL)canBecomeMainWindow { return YES; }
 @end
 
+@interface SessionCenteringClipView : NSClipView
+@property (nonatomic, assign) BOOL centerDocumentView;
+@end
+
+@implementation SessionCenteringClipView
+- (NSRect)constrainBoundsRect:(NSRect)proposedBounds
+{
+    NSRect constrained = [super constrainBoundsRect:proposedBounds];
+    if (!self.centerDocumentView) {
+        return constrained;
+    }
+    NSView *docView = [self documentView];
+    if (!docView) {
+        return constrained;
+    }
+    NSRect docFrame = [docView frame];
+    if (NSWidth(constrained) > NSWidth(docFrame)) {
+        constrained.origin.x = floor((NSWidth(docFrame) - NSWidth(constrained)) * 0.5);
+    }
+    if (NSHeight(constrained) > NSHeight(docFrame)) {
+        constrained.origin.y = floor((NSHeight(docFrame) - NSHeight(constrained)) * 0.5);
+    }
+    return constrained;
+}
+@end
+
 @interface Session(Private)
 
 - (void)startTimerForReconnectSheet;
@@ -617,11 +643,144 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     _scaleSegmentedControl = seg;
 }
 
+- (void)_installCenteringClipViewIfNeeded
+{
+    if (!scrollView || !rfbView) {
+        return;
+    }
+    NSClipView *existingClip = (NSClipView *)[scrollView contentView];
+    if ([existingClip isKindOfClass:[SessionCenteringClipView class]]) {
+        return;
+    }
+    SessionCenteringClipView *centeringClip = [[SessionCenteringClipView alloc] initWithFrame:[existingClip frame]];
+    [centeringClip setDrawsBackground:[existingClip drawsBackground]];
+    [centeringClip setBackgroundColor:[existingClip backgroundColor]];
+    [scrollView setContentView:centeringClip];
+    [scrollView setDocumentView:rfbView];
+}
+
+- (BOOL)_shouldConstrainWindowAspectRatio
+{
+    return window != nil &&
+           [self _supportsScalingModes] &&
+           _scaleMode == SessionScaleModeFitToWindow &&
+           _maxSize.width > 0 && _maxSize.height > 0 &&
+           !_enteringInitialFullscreen &&
+           (([window styleMask] & NSWindowStyleMaskFullScreen) == 0);
+}
+
+- (NSSize)_aspectConstrainedMinContentSize
+{
+    if (_maxSize.width <= 0 || _maxSize.height <= 0) {
+        return NSMakeSize(200.0, 200.0);
+    }
+    CGFloat minDim = 200.0;
+    CGFloat scale = MAX(minDim / _maxSize.width, minDim / _maxSize.height);
+    NSSize minContent = NSMakeSize(ceil(_maxSize.width * scale), ceil(_maxSize.height * scale));
+
+    NSScreen *screen = [window screen] ? [window screen] : [NSScreen mainScreen];
+    if (screen) {
+        NSRect vis = [screen visibleFrame];
+        NSRect chrome = [window frameRectForContentRect:NSMakeRect(0, 0, 100.0, 100.0)];
+        CGFloat maxW = MAX(100.0, NSWidth(vis) - (NSWidth(chrome) - 100.0));
+        CGFloat maxH = MAX(100.0, NSHeight(vis) - (NSHeight(chrome) - 100.0));
+        if (minContent.width > maxW || minContent.height > maxH) {
+            CGFloat clampScale = MIN(maxW / _maxSize.width, maxH / _maxSize.height);
+            minContent = NSMakeSize(MAX(1.0, floor(_maxSize.width * clampScale)),
+                                    MAX(1.0, floor(_maxSize.height * clampScale)));
+        }
+    }
+    return minContent;
+}
+
+- (void)_updateWindowAspectRatioConstraint
+{
+    if (!window) {
+        return;
+    }
+    if ([self _shouldConstrainWindowAspectRatio]) {
+        [window setContentAspectRatio:_maxSize];
+        [window setContentMinSize:[self _aspectConstrainedMinContentSize]];
+    } else {
+        // Setting contentResizeIncrements clears contentAspectRatio in AppKit.
+        [window setContentResizeIncrements:NSMakeSize(1.0, 1.0)];
+        [window setContentMinSize:NSMakeSize(200.0, 200.0)];
+    }
+}
+
+- (void)_snapWindowFrameToRemoteAspectRatio:(BOOL)display
+{
+    if (![self _shouldConstrainWindowAspectRatio]) {
+        return;
+    }
+
+    NSRect oldFrame = [window frame];
+    NSSize oldContent = [window contentRectForFrameRect:oldFrame].size;
+    if (oldContent.width <= 0 || oldContent.height <= 0) {
+        return;
+    }
+
+    CGFloat scale = MIN(oldContent.width / _maxSize.width, oldContent.height / _maxSize.height);
+    NSSize targetContent = NSMakeSize(MAX(1.0, round(_maxSize.width * scale)),
+                                      MAX(1.0, round(_maxSize.height * scale)));
+
+    NSSize minContent = [self _aspectConstrainedMinContentSize];
+    if (targetContent.width < minContent.width || targetContent.height < minContent.height) {
+        CGFloat minScale = MAX(minContent.width / _maxSize.width, minContent.height / _maxSize.height);
+        targetContent = NSMakeSize(MAX(1.0, round(_maxSize.width * minScale)),
+                                   MAX(1.0, round(_maxSize.height * minScale)));
+    }
+
+    NSScreen *screen = [window screen] ? [window screen] : [NSScreen mainScreen];
+    NSRect vis = screen ? [screen visibleFrame] : NSZeroRect;
+    if (!NSIsEmptyRect(vis)) {
+        NSRect chrome = [window frameRectForContentRect:NSMakeRect(0, 0, 100.0, 100.0)];
+        CGFloat maxW = MAX(1.0, NSWidth(vis) - (NSWidth(chrome) - 100.0));
+        CGFloat maxH = MAX(1.0, NSHeight(vis) - (NSHeight(chrome) - 100.0));
+        if (targetContent.width > maxW || targetContent.height > maxH) {
+            CGFloat maxScale = MIN(maxW / _maxSize.width, maxH / _maxSize.height);
+            targetContent = NSMakeSize(MAX(1.0, floor(_maxSize.width * maxScale)),
+                                       MAX(1.0, floor(_maxSize.height * maxScale)));
+        }
+    }
+
+    if (fabs(targetContent.width - oldContent.width) <= 1.0 &&
+        fabs(targetContent.height - oldContent.height) <= 1.0) {
+        return;
+    }
+
+    NSRect newFrame = [window frameRectForContentRect:NSMakeRect(0, 0, targetContent.width, targetContent.height)];
+    newFrame.origin.x = oldFrame.origin.x;
+    // Keep top-left corner anchored so the titlebar stays put
+    newFrame.origin.y = NSMaxY(oldFrame) - NSHeight(newFrame);
+
+    if (!NSIsEmptyRect(vis)) {
+        if (NSMaxX(newFrame) > NSMaxX(vis)) {
+            newFrame.origin.x = NSMaxX(vis) - NSWidth(newFrame);
+        }
+        if (NSMinX(newFrame) < NSMinX(vis)) {
+            newFrame.origin.x = NSMinX(vis);
+        }
+        if (NSMinY(newFrame) < NSMinY(vis)) {
+            newFrame.origin.y = NSMinY(vis);
+        }
+        if (NSMaxY(newFrame) > NSMaxY(vis)) {
+            newFrame.origin.y = NSMaxY(vis) - NSHeight(newFrame);
+        }
+    }
+
+    [window setFrame:newFrame display:display];
+}
+
 - (void)_applyScaleModeLayout
 {
     if (![self _supportsScalingModes] || _maxSize.width <= 0 || _maxSize.height <= 0) {
         return;
     }
+
+    NSClipView *clipView = (NSClipView *)[scrollView contentView];
+    SessionCenteringClipView *centeringClip = [clipView isKindOfClass:[SessionCenteringClipView class]]
+        ? (SessionCenteringClipView *)clipView : nil;
 
     if (_scaleMode == SessionScaleModeFitToWindow) {
         horizontalScroll = NO;
@@ -630,18 +789,30 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
         [scrollView setHasVerticalScroller:NO];
         [scrollView setBackgroundColor:[NSColor blackColor]];
         [scrollView setDrawsBackground:YES];
+        [centeringClip setCenterDocumentView:YES];
 
         NSSize avail = [scrollView contentSize];
         if (avail.width > 0 && avail.height > 0) {
             CGFloat scale = MIN(avail.width / _maxSize.width, avail.height / _maxSize.height);
-            NSSize fittedSize = NSMakeSize(MAX(1.0, floor(_maxSize.width * scale)),
-                                           MAX(1.0, floor(_maxSize.height * scale)));
-            CGFloat x = MAX(0.0, floor((avail.width - fittedSize.width) * 0.5));
-            CGFloat y = MAX(0.0, floor((avail.height - fittedSize.height) * 0.5));
-            [rfbView setDisplayScale:_maxSize.width / fittedSize.width];
-            [rfbView setFrame:NSMakeRect(x, y, fittedSize.width, fittedSize.height)];
+            NSSize fittedSize = NSMakeSize(MIN(avail.width, MAX(1.0, round(_maxSize.width * scale))),
+                                           MIN(avail.height, MAX(1.0, round(_maxSize.height * scale))));
+            CGFloat displayScale;
+            if (fabs(avail.width - fittedSize.width) <= 1.0 &&
+                fabs(avail.height - fittedSize.height) <= 1.0) {
+                fittedSize = avail;
+                displayScale = MAX(_maxSize.width / avail.width, _maxSize.height / avail.height);
+            } else {
+                displayScale = _maxSize.width / fittedSize.width;
+            }
+            [rfbView setDisplayScale:displayScale];
+            [rfbView setFrame:NSMakeRect(0, 0, fittedSize.width, fittedSize.height)];
+            if (clipView) {
+                [clipView scrollToPoint:[clipView constrainBoundsRect:[clipView bounds]].origin];
+                [scrollView reflectScrolledClipView:clipView];
+            }
         }
     } else {
+        [centeringClip setCenterDocumentView:NO];
         CGFloat backingScale = (window && [window backingScaleFactor] > 0.0) ? [window backingScaleFactor] : 1.0;
         NSSize actualPointSize = NSMakeSize(floor(_maxSize.width / backingScale),
                                             floor(_maxSize.height / backingScale));
@@ -673,6 +844,8 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     if (![self _supportsScalingModes]) return;
     _scaleMode = SessionScaleModeFitToWindow;
     [self _saveScaleMode];
+    [self _updateWindowAspectRatioConstraint];
+    [self _snapWindowFrameToRemoteAspectRatio:YES];
     [self _applyScaleModeLayout];
 }
 
@@ -681,6 +854,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     if (![self _supportsScalingModes]) return;
     _scaleMode = SessionScaleModeActualSize;
     [self _saveScaleMode];
+    [self _updateWindowAspectRatioConstraint];
     [self _applyScaleModeLayout];
 }
 
@@ -1243,6 +1417,7 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 	if (!_hasSetupWindow) {
 		[self _loadScaleMode];
 		[self _installScaleTitlebarAccessoryIfNeeded];
+		[self _installCenteringClipViewIfNeeded];
 	}
 	BOOL allowFreeResize = resizable || ([self _supportsScalingModes] && _scaleMode == SessionScaleModeFitToWindow);
 
@@ -1308,6 +1483,8 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 		_hasRestoredFrame = YES;
 		_hasSetupWindow = YES;
 	}
+	[self _updateWindowAspectRatioConstraint];
+	[self _snapWindowFrameToRemoteAspectRatio:NO];
 	[self saveCurrentWindowFrame];
 
 	contentView = (NSClipView *)[scrollView contentView];
@@ -1534,6 +1711,8 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 
     _maxSize = size;
     if ([self _supportsScalingModes]) {
+        [self _updateWindowAspectRatioConstraint];
+        [self _snapWindowFrameToRemoteAspectRatio:YES];
         [self _applyScaleModeLayout];
         return;
     }
@@ -1740,6 +1919,10 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
         return proposedFrameSize;
     }
 
+    if ([self _shouldConstrainWindowAspectRatio]) {
+        return proposedFrameSize;
+    }
+
     // If server supports SetDesktopSize, or Fit-to-Window scaling is active, allow any window size
     if (([connection serverSupportsSetDesktopSize] && ![self viewOnly]) ||
         ([self _supportsScalingModes] && _scaleMode == SessionScaleModeFitToWindow)) {
@@ -1810,6 +1993,31 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     [self saveCurrentWindowFrame];
 }
 
+- (NSRect)windowWillUseStandardFrame:(NSWindow *)sender defaultFrame:(NSRect)newFrame
+{
+    if (![self _shouldConstrainWindowAspectRatio]) {
+        return newFrame;
+    }
+    NSSize availContent = [sender contentRectForFrameRect:newFrame].size;
+    if (availContent.width <= 0 || availContent.height <= 0) {
+        return newFrame;
+    }
+    CGFloat scale = MIN(availContent.width / _maxSize.width, availContent.height / _maxSize.height);
+    NSSize targetContent = NSMakeSize(MAX(1.0, floor(_maxSize.width * scale)),
+                                      MAX(1.0, floor(_maxSize.height * scale)));
+    NSRect targetFrame = [sender frameRectForContentRect:NSMakeRect(0, 0, targetContent.width, targetContent.height)];
+    targetFrame.origin.x = floor(NSMinX(newFrame) + (NSWidth(newFrame) - NSWidth(targetFrame)) * 0.5);
+    targetFrame.origin.y = floor(NSMinY(newFrame) + (NSHeight(newFrame) - NSHeight(targetFrame)) * 0.5);
+    return targetFrame;
+}
+
+- (void)windowWillEnterFullScreen:(NSNotification *)aNotification
+{
+    if (window) {
+        [window setContentResizeIncrements:NSMakeSize(1.0, 1.0)];
+    }
+}
+
 - (void)windowDidEnterFullScreen:(NSNotification *)aNotification
 {
     _enteringInitialFullscreen = NO;
@@ -1848,6 +2056,11 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     _enteringInitialFullscreen = NO;
     [self _detachAllFullScreenBars];
     [self hideCompanionWindows];
+    [self _updateWindowAspectRatioConstraint];
+    [self _snapWindowFrameToRemoteAspectRatio:YES];
+    if ([self _supportsScalingModes]) {
+        [self _applyScaleModeLayout];
+    }
     if ([connection serverSupportsSetDesktopSize] && ![self viewOnly] && window) {
         NSSize winSize = [[window contentView] frame].size;
         uint32_t winW = ((uint32_t)winSize.width) & ~1;
@@ -1863,6 +2076,11 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     _enteringInitialFullscreen = NO;
     [self _detachAllFullScreenBars];
     [self hideCompanionWindows];
+    [self _updateWindowAspectRatioConstraint];
+    [self _snapWindowFrameToRemoteAspectRatio:YES];
+    if ([self _supportsScalingModes]) {
+        [self _applyScaleModeLayout];
+    }
 }
 
 - (void)windowDidChangeScreen:(NSNotification *)aNotification
