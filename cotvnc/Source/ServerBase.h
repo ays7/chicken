@@ -65,6 +65,7 @@
 - (NSString*)password;
 - (RemoteProtocol)remoteProtocol;
 - (NSString*)username;
++ (void)parseUsername:(NSString *)rawUsername domain:(NSString **)outDomain username:(NSString **)outUser;
 - (void)getParsedDomain:(NSString **)outDomain username:(NSString **)outUser;
 - (BOOL)rememberPassword;
 - (int)port;

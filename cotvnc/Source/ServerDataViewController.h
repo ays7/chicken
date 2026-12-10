@@ -75,6 +75,7 @@
 
     ConnectionWaiter    *connectionWaiter;
     BOOL saveCheckboxWasVisible;
+    BOOL hostAutoFilledLocalhost;
     NSArray             *topLevelObjects;
     __weak RFBConnectionManager *superController;
 }

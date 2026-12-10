@@ -272,7 +272,7 @@ enum {
     {
         NSString *domain = nil;
         NSString *cleanUser = nil;
-        [(ServerBase *)server_ getParsedDomain:&domain username:&cleanUser];
+        [ServerBase parseUsername:userStr domain:&domain username:&cleanUser];
         if (domain && [domain length] > 0)
             freerdp_settings_set_string(settings, FreeRDP_Domain, [domain UTF8String]);
         if (cleanUser && [cleanUser length] > 0)
@@ -280,7 +280,7 @@ enum {
     }
 
     NSString *pwdStr = password ? password : [server_ password];
-    if ((!pwdStr || [pwdStr length] == 0) && [server_ host])
+    if (password == nil && (!pwdStr || [pwdStr length] == 0) && [server_ host])
     {
         ServerDataManager *sdm = [ServerDataManager sharedInstance];
         for (NSString *name in [sdm sortedServerNames])
@@ -442,6 +442,7 @@ enum {
     freerdp_settings_set_uint32(settings, FreeRDP_PerformanceFlags, perfFlags);
 
     shouldStop = NO;
+    authCancelled = NO;
     workerThread = [[NSThread alloc] initWithTarget:self selector:@selector(threadMain:) object:nil];
     [workerThread start];
 }
@@ -476,6 +477,20 @@ enum {
     }
 }
 
+- (BOOL)_isRetryableAuthError:(UINT32)err
+{
+    switch (err)
+    {
+        case FREERDP_ERROR_CONNECT_LOGON_FAILURE:
+        case FREERDP_ERROR_CONNECT_WRONG_PASSWORD:
+        case FREERDP_ERROR_AUTHENTICATION_FAILED:
+        case FREERDP_ERROR_CONNECT_NO_OR_MISSING_CREDENTIALS:
+            return YES;
+        default:
+            return NO;
+    }
+}
+
 - (void)threadMain:(id)arg
 {
     @autoreleasepool {
@@ -493,7 +508,26 @@ enum {
             const char *errName = freerdp_get_last_error_name(err);
             NSLog(@"[RDPConnection] Connect failed: error 0x%08X [%s] (%s)",
                   err, errName ? errName : "unknown", errStr ? errStr : "unknown");
+            if (shouldStop || authCancelled)
+            {
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (self->session)
+                        [self->session rdpAuthenticationCancelled];
+                });
+                return;
+            }
             NSString *reason = [self _userFriendlyErrorMessageForCode:err fallback:errStr];
+            if ([self _isRetryableAuthError:err])
+            {
+                NSString *attemptedUser = [self->username copy];
+                if (!attemptedUser || [attemptedUser length] == 0)
+                    attemptedUser = [[self->server_ username] copy];
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (self->session)
+                        [self->session rdpAuthenticationFailed:reason lastUsername:attemptedUser];
+                });
+                return;
+            }
             [self performSelectorOnMainThread:@selector(notifyDisconnected:) withObject:reason waitUntilDone:NO];
             return;
         }
@@ -815,16 +849,19 @@ enum {
 
 - (BOOL)handleAuthenticateUser:(char **)outUser password:(char **)outPwd domain:(char **)outDom reason:(rdp_auth_reason)reason
 {
+    if (shouldStop)
+        return FALSE;
+
     NSString *userStr = username ? username : [server_ username];
     NSString *pwdStr = password ? password : [server_ password];
     NSString *domainStr = nil;
     NSString *cleanUser = nil;
     if (userStr && [userStr length] > 0)
     {
-        [(ServerBase *)server_ getParsedDomain:&domainStr username:&cleanUser];
+        [ServerBase parseUsername:userStr domain:&domainStr username:&cleanUser];
     }
 
-    if ((!pwdStr || [pwdStr length] == 0) && [server_ host])
+    if (password == nil && (!pwdStr || [pwdStr length] == 0) && [server_ host])
     {
         ServerDataManager *sdm = [ServerDataManager sharedInstance];
         for (NSString *name in [sdm sortedServerNames])
@@ -841,6 +878,61 @@ enum {
                     }
                 }
             }
+        }
+    }
+
+    if (!cleanUser || [cleanUser length] == 0 || !pwdStr || [pwdStr length] == 0)
+    {
+        __block BOOL accepted = NO;
+        __block NSString *enteredUser = nil;
+        __block NSString *enteredPwd = nil;
+        __block BOOL remember = NO;
+
+        NSString *displayHost = [server_ host];
+        if (!displayHost || [displayHost length] == 0)
+            displayHost = [server_ name];
+        NSString *promptMsg = [NSString stringWithFormat:
+            NSLocalizedString(@"Enter username and password for %@.", nil),
+            displayHost ? displayHost : @""];
+
+        void (^promptBlock)(void) = ^{
+            Session *strongSession = self->session;
+            if (!strongSession)
+                return;
+            accepted = [strongSession promptForRDPCredentialsWithTitle:NSLocalizedString(@"AuthenticationRequired", nil)
+                                                               message:promptMsg
+                                                       defaultUsername:userStr
+                                                           outUsername:&enteredUser
+                                                           outPassword:&enteredPwd
+                                                           outRemember:&remember];
+            if (accepted)
+            {
+                [strongSession applyRDPCredentialsUsername:enteredUser
+                                                  password:enteredPwd
+                                                  remember:remember];
+            }
+        };
+
+        if ([NSThread isMainThread])
+            promptBlock();
+        else
+            dispatch_sync(dispatch_get_main_queue(), promptBlock);
+
+        if (!accepted)
+        {
+            authCancelled = YES;
+            return FALSE;
+        }
+
+        username = [enteredUser copy];
+        password = [enteredPwd copy];
+        userStr = username;
+        pwdStr = password;
+        domainStr = nil;
+        cleanUser = nil;
+        if (userStr && [userStr length] > 0)
+        {
+            [ServerBase parseUsername:userStr domain:&domainStr username:&cleanUser];
         }
     }
 

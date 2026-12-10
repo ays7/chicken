@@ -134,6 +134,7 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
 	}
 	
 	mServer = server;
+    hostAutoFilledLocalhost = NO;
 	[[NSNotificationCenter defaultCenter] addObserver:self
 											 selector:@selector(updateView:)
 												 name:ServerChangeMsg
@@ -247,7 +248,7 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
             if (port >= 0 && port < DISPLAY_MAX) {
                 // Low port numbers have to be encoded as host:port so they won't be
                 // interpreted as display numbers
-                NSString *host = [mServer host];
+                NSString *host = [mServer host] ? [mServer host] : @"";
                 NSRange  colon = [host rangeOfString:@":"];
                 NSString *fmt;
                 NSString *hostAndPort;
@@ -549,7 +550,9 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
 	{
 		if( nil != mServer && [mServer doYouSupport:EDIT_ADDRESS] )
 		{
-            BOOL setSsh = [[mServer sshString] isEqualToString:[mServer host]];
+            hostAutoFilledLocalhost = NO;
+            NSString *prevSsh = [mServer sshString];
+            BOOL setSsh = (prevSsh != nil && [prevSsh length] > 0 && [prevSsh isEqualToString:[mServer host]]);
 			BOOL portSpec = [mServer setHostAndPort:[sender stringValue]];
 
             if ([mServer remoteProtocol] == RemoteProtocolRDP)
@@ -693,10 +696,26 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
 
 - (IBAction)useSshTunnelChanged:(id)sender
 {
-    [mServer setSshTunnel:[sender state]];
-    [sshHost setEnabled:[sender state]];
-    [sshHost setStringValue:[sender state] ? [mServer sshString] : @""];
-    [useSshTunnel setNextKeyView:[sender state] ? sshHost : useShortcut];
+    BOOL enabled = ([sender state] == NSControlStateValueOn);
+    if (enabled) {
+        NSString *currentHost = [mServer host];
+        NSString *trimmedHost = currentHost ? [currentHost stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] : @"";
+        hostAutoFilledLocalhost = ([trimmedHost length] == 0);
+        [mServer setSshTunnel:YES];
+    } else {
+        [mServer setSshTunnel:NO];
+        if (hostAutoFilledLocalhost && [[mServer host] isEqualToString:@"localhost"]) {
+            [mServer setHost:@""];
+        }
+        hostAutoFilledLocalhost = NO;
+    }
+    [hostName setStringValue:[mServer host] ? [mServer host] : @""];
+    [sshHost setEnabled:enabled];
+    [sshHost setStringValue:enabled ? ([mServer sshString] ? [mServer sshString] : @"") : @""];
+    [useSshTunnel setNextKeyView:enabled ? sshHost : useShortcut];
+    if (enabled && [[sshHost stringValue] length] == 0) {
+        [[sshHost window] makeFirstResponder:sshHost];
+    }
 }
 
 - (IBAction)sshHostChanged:(id)sender
@@ -794,7 +813,22 @@ static NSMutableSet *sSelfTerminatingControllers = nil;
     [window makeFirstResponder:nil];
 
     if ([mServer doYouSupport:EDIT_ADDRESS]) {
+        NSString *trimmedHost = [[hostName stringValue] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        if ([trimmedHost length] == 0) {
+            NSBeep();
+            [window makeFirstResponder:hostName];
+            return;
+        }
         [mServer setHostAndPort:[hostName stringValue]];
+    }
+    if ([useSshTunnel state] == NSControlStateValueOn) {
+        NSString *trimmedSshHost = [[sshHost stringValue] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        if ([trimmedSshHost length] == 0) {
+            NSBeep();
+            [window makeFirstResponder:sshHost];
+            return;
+        }
+        [mServer setSshString:[sshHost stringValue]];
     }
     if ([username stringValue]) {
         [mServer setUsername:[username stringValue]];

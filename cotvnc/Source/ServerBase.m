@@ -40,7 +40,7 @@
 {
 	if( self = [super init] )
 	{
-        _host = @"localhost";
+        _host = @"";
         _password = nil;
         _port = 5900;
         _shared = NO;
@@ -122,10 +122,10 @@
     _username = [username copy];
 }
 
-- (void)getParsedDomain:(NSString **)outDomain username:(NSString **)outUser
++ (void)parseUsername:(NSString *)rawUsername domain:(NSString **)outDomain username:(NSString **)outUser
 {
     NSString *dom = nil;
-    NSString *usr = _username ? [_username stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]] : @"";
+    NSString *usr = rawUsername ? [rawUsername stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]] : @"";
 
     if ([usr length] > 0) {
         NSRange backslash = [usr rangeOfString:@"\\"];
@@ -142,6 +142,11 @@
     }
     if (outDomain) *outDomain = dom;
     if (outUser) *outUser = usr;
+}
+
+- (void)getParsedDomain:(NSString **)outDomain username:(NSString **)outUser
+{
+    [ServerBase parseUsername:_username domain:outDomain username:outUser];
 }
 
 - (BOOL)rememberPassword
@@ -232,7 +237,7 @@
 	}
 	else
 	{
-		_host = @"new server";
+		_host = @"";
 	}
 }
 
@@ -369,7 +374,13 @@
         _sshUser = nil;
         _sshPort = 0;
     } else if (_sshHost == nil) {
-        _sshHost = _host;
+        NSString *trimmedHost = _host ? [_host stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] : @"";
+        if ([trimmedHost length] == 0) {
+            _host = @"localhost";
+            _sshHost = @"";
+        } else {
+            _sshHost = _host;
+        }
     }
 }
 

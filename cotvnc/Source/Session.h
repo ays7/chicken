@@ -111,6 +111,17 @@ ConnectionWaiterDelegate>
 - (void)paste:(id)sender;
 - (void)terminateConnection:(NSString*)aReason;
 - (void)authenticationFailed:(NSString *)aReason;
+- (BOOL)promptForRDPCredentialsWithTitle:(NSString *)title
+                                 message:(NSString *)message
+                         defaultUsername:(NSString *)defaultUser
+                             outUsername:(NSString **)outUser
+                             outPassword:(NSString **)outPassword
+                             outRemember:(BOOL *)outRemember;
+- (void)applyRDPCredentialsUsername:(NSString *)user
+                           password:(NSString *)pwd
+                           remember:(BOOL)remember;
+- (void)rdpAuthenticationFailed:(NSString *)aReason lastUsername:(NSString *)lastUser;
+- (void)rdpAuthenticationCancelled;
 - (void)promptForPassword;
 - (void)promptForUsernameAndPassword;
 - (IBAction)reconnectWithNewPassword:(id)sender;

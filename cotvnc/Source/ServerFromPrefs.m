@@ -141,7 +141,7 @@
     NSMutableDictionary *dict = [super propertyDict];
 
     [dict setObject:[NSNumber numberWithInt:_port] forKey:@"port"];
-    [dict setObject:_host forKey:@"host"];
+    [dict setObject:(_host ? _host : @"") forKey:@"host"];
     return dict;
 }
 

@@ -28,6 +28,7 @@
 #import "RFBConnection.h"
 #import "RFBConnectionManager.h"
 #import "RFBView.h"
+#import "ServerDataManager.h"
 #import "SshWaiter.h"
 #import "TouchBarController.h"
 #import "FullScreenControlBarController.h"
@@ -433,6 +434,151 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     [[passwordSheet defaultButtonCell] setTitle:NSLocalizedString(@"Reconnect",
             nil)];
     [self displayPasswordSheet];
+}
+
+- (BOOL)promptForRDPCredentialsWithTitle:(NSString *)title
+                                 message:(NSString *)message
+                         defaultUsername:(NSString *)defaultUser
+                             outUsername:(NSString **)outUser
+                             outPassword:(NSString **)outPassword
+                             outRemember:(BOOL *)outRemember
+{
+    BOOL canRemember = [server_ respondsToSelector:@selector(setRememberPassword:)];
+    CGFloat accessoryHeight = canRemember ? 82.0 : 58.0;
+    NSView *accessoryView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 300, accessoryHeight)];
+
+    CGFloat topY = accessoryHeight - 24.0;
+    NSTextField *userLabel = [NSTextField labelWithString:NSLocalizedString(@"Username:", nil)];
+    [userLabel setAlignment:NSTextAlignmentRight];
+    [userLabel setFrame:NSMakeRect(0, topY + 2.0, 76, 17)];
+    [accessoryView addSubview:userLabel];
+
+    NSTextField *userField = [[NSTextField alloc] initWithFrame:NSMakeRect(84, topY, 216, 22)];
+    [userField setPlaceholderString:@"user name"];
+    [[userField cell] setUsesSingleLineMode:YES];
+    [[userField cell] setScrollable:YES];
+    if (defaultUser && [defaultUser length] > 0) {
+        [userField setStringValue:defaultUser];
+    }
+    [accessoryView addSubview:userField];
+
+    CGFloat pwdY = topY - 30.0;
+    NSTextField *pwdLabel = [NSTextField labelWithString:NSLocalizedString(@"Password:", nil)];
+    [pwdLabel setAlignment:NSTextAlignmentRight];
+    [pwdLabel setFrame:NSMakeRect(0, pwdY + 2.0, 76, 17)];
+    [accessoryView addSubview:pwdLabel];
+
+    NSSecureTextField *pwdField = [[NSSecureTextField alloc] initWithFrame:NSMakeRect(84, pwdY, 216, 22)];
+    [[pwdField cell] setUsesSingleLineMode:YES];
+    [[pwdField cell] setScrollable:YES];
+    [accessoryView addSubview:pwdField];
+
+    [userField setNextKeyView:pwdField];
+
+    NSButton *rememberCheckbox = nil;
+    if (canRemember) {
+        rememberCheckbox = [NSButton checkboxWithTitle:NSLocalizedString(@"Remember Password", nil)
+                                                target:nil
+                                                action:nil];
+        [rememberCheckbox setFrame:NSMakeRect(84, pwdY - 26.0, 216, 18)];
+        [rememberCheckbox setState:[server_ rememberPassword] ? NSControlStateValueOn : NSControlStateValueOff];
+        [accessoryView addSubview:rememberCheckbox];
+        [pwdField setNextKeyView:rememberCheckbox];
+    }
+
+    NSAlert *alert = [[NSAlert alloc] init];
+    [alert setAlertStyle:NSAlertStyleInformational];
+    [alert setMessageText:title ? title : NSLocalizedString(@"AuthenticationRequired", nil)];
+    [alert setInformativeText:message ? message : @""];
+    [alert addButtonWithTitle:NSLocalizedString(@"Connect", nil)];
+    [alert addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
+    [alert setAccessoryView:accessoryView];
+    [alert layout];
+
+    NSView *initialFocus = (defaultUser && [defaultUser length] > 0) ? (NSView *)pwdField : (NSView *)userField;
+    [[alert window] setInitialFirstResponder:initialFocus];
+
+    [NSApp activateIgnoringOtherApps:YES];
+    NSModalResponse response = [alert runModal];
+    if (response == NSAlertFirstButtonReturn) {
+        if (outUser) *outUser = [[userField stringValue] copy];
+        if (outPassword) *outPassword = [[pwdField stringValue] copy];
+        if (outRemember) *outRemember = (rememberCheckbox != nil && [rememberCheckbox state] == NSControlStateValueOn);
+        return YES;
+    }
+    return NO;
+}
+
+- (void)applyRDPCredentialsUsername:(NSString *)user
+                           password:(NSString *)pwd
+                           remember:(BOOL)remember
+{
+    username = [user copy];
+    password = [pwd copy];
+
+    if ([server_ respondsToSelector:@selector(setRememberPassword:)]) {
+        BOOL changed = NO;
+        if (user && [user length] > 0 && ![user isEqualToString:[server_ username]]) {
+            [server_ setUsername:user];
+            changed = YES;
+        }
+        if (remember) {
+            [server_ setPassword:pwd];
+            [server_ setRememberPassword:YES];
+            changed = YES;
+        } else if ([server_ rememberPassword]) {
+            [server_ setRememberPassword:NO];
+            changed = YES;
+        }
+        if (changed) {
+            [[ServerDataManager sharedInstance] save];
+            [[NSNotificationCenter defaultCenter] postNotificationName:ServerChangeMsg
+                                                                object:server_];
+        }
+    }
+}
+
+- (void)rdpAuthenticationFailed:(NSString *)aReason lastUsername:(NSString *)lastUser
+{
+    if (connection == nil)
+        return;
+
+    if (![server_ doYouSupport:CONNECT]) {
+        [self terminateConnection:aReason ? aReason : NSLocalizedString(@"AuthenticationFailed", nil)];
+        return;
+    }
+
+    [self connectionProblem];
+
+    NSString *prefillUser = (lastUser && [lastUser length] > 0)
+        ? lastUser
+        : ((username && [username length] > 0) ? username : [server_ username]);
+    NSString *enteredUser = nil;
+    NSString *enteredPassword = nil;
+    BOOL remember = NO;
+
+    BOOL accepted = [self promptForRDPCredentialsWithTitle:NSLocalizedString(@"AuthenticationFailed", nil)
+                                                   message:aReason
+                                           defaultUsername:prefillUser
+                                               outUsername:&enteredUser
+                                               outPassword:&enteredPassword
+                                               outRemember:&remember];
+    if (accepted) {
+        [self applyRDPCredentialsUsername:enteredUser password:enteredPassword remember:remember];
+        [_reconnectReason setStringValue:@""];
+        [self beginReconnect];
+    } else {
+        [self endSession];
+    }
+}
+
+- (void)rdpAuthenticationCancelled
+{
+    if (connection == nil)
+        return;
+
+    [self connectionProblem];
+    [self endSession];
 }
 
 - (void)promptForPassword
@@ -2253,11 +2399,12 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
 
 
     connection = newConnection;
-    [connection setSession:self];
-    [connection setRfbView:rfbView];
     if (username)
         [connection setUsername:username];
-    [connection setPassword:password];
+    if (password)
+        [connection setPassword:password];
+    [connection setSession:self];
+    [connection setRfbView:rfbView];
     [connection installMouseMovedTrackingRect];
     sshTunnel = [connection sshTunnel];
 

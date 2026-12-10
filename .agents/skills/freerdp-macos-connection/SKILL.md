@@ -104,6 +104,10 @@ freerdp_settings_set_uint32(settings, FreeRDP_TlsSecLevel, 1);    // Level 1 all
   freerdp_settings_set_string(settings, FreeRDP_AuthenticationPackageList, "!kerberos,!u2u");
   ```
 - **Nuance 4 — OpenSSL 3.x/4.x MD4/RC4 for NTLM**: NTLM requires MD4 and RC4. Ensure FreeRDP/WinPR on macOS is compiled with `-DWITH_INTERNAL_MD4=ON -DWITH_INTERNAL_RC4=ON` (or that OpenSSL's `legacy` provider is available).
+- **Nuance 5 — Interactive RDP Credential Prompting & Reconnect Ordering (Chicken Fork)**:
+  - `RDPConnection` launches `startFreeRDP` as soon as both `setSession:` and `setRfbView:` are set. On reconnect (`-[Session connectionSucceeded:]`), always call `setUsername:` and `setPassword:` **before** `setSession:` and `setRfbView:`.
+  - Always parse the effective username via `+[ServerBase parseUsername:domain:username:]` rather than `-[ServerBase getParsedDomain:username:]`, which only reads `[server_ username]` and ignores session-only credential overrides.
+  - Because `Session`'s window is not visible until `notifyConnected` / `setupWindow`, present RDP credential prompts (from `AuthenticateEx` when NLA credentials are missing, or from `threadMain:` on `FREERDP_ERROR_CONNECT_LOGON_FAILURE` / `WRONG_PASSWORD` / `AUTHENTICATION_FAILED` / `NO_OR_MISSING_CREDENTIALS`) using a standalone modal `NSAlert` (`[alert runModal]`) on the main thread rather than `[window beginSheet:]`. Track `authCancelled` so cancelling `AuthenticateEx` ends the session cleanly without a secondary "Connection Terminated" alert.
 
 ### D. Channels, Clipboard, Dynamic Resolution & Redirection Dependencies
 - **Dynamic Channels (`drdynvc`)**: Set `FreeRDP_SupportDynamicChannels = TRUE` whenever using `disp`, `rdpgfx`, `audin`, `rdpsnd` (dynamic), or `ainput`.

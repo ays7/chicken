@@ -41,6 +41,7 @@
     NSThread *workerThread;
     BOOL isConnected;
     BOOL shouldStop;
+    BOOL authCancelled;
     void *stopEvent;
 
     unsigned int _pressedButtons;

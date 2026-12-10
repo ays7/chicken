@@ -27,6 +27,11 @@ Use this guide when modifying the Connections dialog, persisted server settings,
   * When adding rows above the bottom separator (`id="19"`), shift all controls above the separator up in **both** `ServerDisplay.xib` and `layoutForProtocol:`, update the `nextKeyView` Tab chain, and increase `ConnectionDialog.xib` `minSize` and box heights to match.
 * **Autosaved frame clipping**: `RFBConnectionManager` restores an autosaved window frame under `"login"`. Clamp the restored frame in `-[RFBConnectionManager wakeup]` to `>= [window minSize]` so existing users do not get clipped controls when the minimum dialog size grows.
 * **Inline rename preservation**: The left `Servers` table's server-name column supports inline editing (`setObjectValue:`). Never append metadata into the name column—add a separate non-editable `NSTableColumn` (`shouldEditTableColumn:` returning `NO`).
+* **Default host & SSH tunnel auto-fill**:
+  * `-[ServerBase init]` defaults `_host` to `@""` (not `"localhost"`) so new connections never accidentally connect to the local Mac's VNC server; `ServerDisplay.xib` shows the `"server address"` placeholder.
+  * Enabling **Tunnel over SSH** (`-[ServerBase setSshTunnel:YES]`) when `_host` is empty sets `_host = @"localhost"` and `_sshHost = @""` (non-nil empty string keeps the checkbox enabled while leaving the SSH host field empty and focused for user input).
+  * `ServerDataViewController` tracks `hostAutoFilledLocalhost` so unchecking **Tunnel over SSH** reverts Host back to `@""` if it was auto-filled and not manually edited since.
+  * `-[ServerDataViewController connectToServer:]` validates non-empty Host (when `EDIT_ADDRESS` is supported) and non-empty SSH host (when tunneling is enabled), calling `NSBeep()` and focusing the empty field instead of attempting a doomed connection.
 
 ## 3. App-Wide Keyboard Shortcut Dispatch (`MyApp` & `KeyEquivalentManager`)
 
