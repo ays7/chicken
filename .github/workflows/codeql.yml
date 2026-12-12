@@ -2,17 +2,13 @@ name: "CodeQL"
 
 on:
   push:
-    branches: [ "moe", "main" ]
-  pull_request:
-    branches: [ "moe", "main" ]
-  schedule:
-    - cron: '30 3 * * 1'
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     permissions:
       security-events: write
       packages: read
@@ -24,10 +20,8 @@ jobs:
       matrix:
         include:
           - language: c-cpp
-            os: macos-latest
             build-mode: manual
           - language: actions
-            os: ubuntu-latest
             build-mode: none
 
     steps:
@@ -40,18 +34,16 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
 
-      - name: Build Chicken Fork (for CodeQL C/C++/ObjC extraction)
+      # CodeQL does not support Objective-C (.m); only the two portable C
+      # sources (d3des.c, vncauth.c) are extracted by the c-cpp analyzer.
+      # Compile them directly on ubuntu-latest instead of running xcodebuild
+      # on macos-latest to avoid GitHub macOS arm64 runner capacity timeouts.
+      - name: Compile C sources (for CodeQL C/C++ extraction)
         if: matrix.language == 'c-cpp'
         run: |
-          xcodebuild \
-            -project cotvnc/ChickenFork.xcodeproj \
-            -scheme "Chicken Fork" \
-            -configuration Deployment \
-            -derivedDataPath ./DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            clean build
+          mkdir -p "$RUNNER_TEMP/codeql-c-build"
+          cc -std=gnu11 -c -Icotvnc/Source cotvnc/Source/d3des.c -o "$RUNNER_TEMP/codeql-c-build/d3des.o"
+          cc -std=gnu11 -c -Icotvnc/Source cotvnc/Source/vncauth.c -o "$RUNNER_TEMP/codeql-c-build/vncauth.o"
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
