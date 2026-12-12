@@ -55,6 +55,10 @@
     uint16_t lastSentMouseX;
     uint16_t lastSentMouseY;
 
+    BOOL desiredNumLockOn;
+    BOOL serverNumLockKnown;
+    BOOL serverNumLockOn;
+
     NSLock *clipboardLock;
     ClipboardSnapshot *localClipboardSnapshot;
     NSInteger lastSyncedPasteboardChangeCount;
@@ -80,6 +84,8 @@
 - (void)notifyConnected;
 - (void)notifyDisconnected:(NSString *)reason;
 - (void)notifyServerCursor:(NSCursor *)cursor;
+- (void)syncKeyboardLockState;
+- (void)handleServerKeyboardIndicators:(uint16_t)ledFlags;
 
 + (NSString *)stringFromUnicodeClipboardData:(NSData *)data;
 + (NSData *)unicodeClipboardDataFromString:(NSString *)string;

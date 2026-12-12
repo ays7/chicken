@@ -25,6 +25,7 @@
 #import "KeyEquivalentScenario.h"
 #import "PrefController.h"
 #import "ProfileManager.h"
+#import "RDPConnection.h"
 #import "RFBConnection.h"
 #import "RFBConnectionManager.h"
 #import "RFBView.h"
@@ -2267,6 +2268,11 @@ static inline NSSize FrameSizeForContentSize(NSSize cSize, BOOL hasH, BOOL hasV)
     
     // sync server clipboard automatically
     [connection sendPasteboardToServer:[NSPasteboard generalPasteboard]];
+
+    // sync remote keyboard lock state (Num Lock / Caps Lock) for RDP sessions
+    if ([connection isKindOfClass:[RDPConnection class]] && ![self viewOnly]) {
+        [(RDPConnection *)connection syncKeyboardLockState];
+    }
 
     if ([self isInMultiMonitorFullScreen]) {
         if ([_companionWindows count] == 0) {

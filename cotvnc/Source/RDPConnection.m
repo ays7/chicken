@@ -62,6 +62,7 @@ static int rdp_client_stop(rdpContext *context) { return 0; }
 static BOOL rdp_BeginPaint(rdpContext *context);
 static BOOL rdp_EndPaint(rdpContext *context);
 static BOOL rdp_DesktopResize(rdpContext *context);
+static BOOL rdp_SetKeyboardIndicators(rdpContext *context, UINT16 led_flags);
 static BOOL rdp_PreConnect(freerdp *instance);
 static BOOL rdp_PostConnect(freerdp *instance);
 static void rdp_PostDisconnect(freerdp *instance);
@@ -136,6 +137,9 @@ enum {
         serverFormatNamesById = [[NSMutableDictionary alloc] init];
         lastSentMouseX = UINT16_MAX;
         lastSentMouseY = UINT16_MAX;
+        desiredNumLockOn = YES;
+        serverNumLockKnown = NO;
+        serverNumLockOn = NO;
     }
     return self;
 }
@@ -160,6 +164,9 @@ enum {
         serverFormatNamesById = [[NSMutableDictionary alloc] init];
         lastSentMouseX = UINT16_MAX;
         lastSentMouseY = UINT16_MAX;
+        desiredNumLockOn = YES;
+        serverNumLockKnown = NO;
+        serverNumLockOn = NO;
     }
     return self;
 }
@@ -533,6 +540,7 @@ enum {
         }
 
         isConnected = YES;
+        [self syncKeyboardLockState];
 
         HANDLE handles[64];
         while (!shouldStop && !freerdp_shall_disconnect_context(ctx))
@@ -2003,6 +2011,42 @@ enum {
     _pressedButtons = mask;
 }
 
+- (UINT32)_currentKeyboardSyncFlags
+{
+    UINT32 syncFlags = desiredNumLockOn ? KBD_SYNC_NUM_LOCK : 0;
+    CGEventFlags localFlags = CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState);
+    if ((localFlags & kCGEventFlagMaskAlphaShift) != 0)
+        syncFlags |= KBD_SYNC_CAPS_LOCK;
+    return syncFlags;
+}
+
+- (void)syncKeyboardLockState
+{
+    if (!freerdpContext || !isConnected)
+        return;
+
+    [inputLock lock];
+    if (freerdpContext && isConnected)
+    {
+        rdpContext *ctx = (rdpContext *)freerdpContext;
+        if (ctx && ctx->input)
+        {
+            UINT32 syncFlags = [self _currentKeyboardSyncFlags];
+            freerdp_input_send_synchronize_event(ctx->input, syncFlags);
+        }
+    }
+    [inputLock unlock];
+}
+
+- (void)handleServerKeyboardIndicators:(uint16_t)ledFlags
+{
+    // Called from FreeRDP's SetKeyboardIndicators callback inside freerdp_check_event_handles
+    // (where inputLock is already held), so update atomically without acquiring inputLock.
+    BOOL numLockOn = ((ledFlags & KBD_SYNC_NUM_LOCK) != 0);
+    __atomic_store_n(&serverNumLockOn, numLockOn, __ATOMIC_RELEASE);
+    __atomic_store_n(&serverNumLockKnown, YES, __ATOMIC_RELEASE);
+}
+
 - (void)sendKey:(unichar)c pressed:(BOOL)pressed
 {
     if (!freerdpContext || !isConnected)
@@ -2010,6 +2054,7 @@ enum {
 
     DWORD vk = 0;
     BOOL extended = NO;
+    BOOL isNumpadDigitOrDecimal = NO;
 
     switch (c)
     {
@@ -2029,12 +2074,30 @@ enum {
         case NSF10FunctionKey: vk = VK_F10; break;
         case NSF11FunctionKey: vk = VK_F11; break;
         case NSF12FunctionKey: vk = VK_F12; break;
+        case NSF13FunctionKey: vk = VK_F13; break;
+        case NSF14FunctionKey: vk = VK_F14; break;
+        case NSF15FunctionKey: vk = VK_F15; break;
+        case NSF16FunctionKey: vk = VK_F16; break;
+        case NSF17FunctionKey: vk = VK_F17; break;
+        case NSF18FunctionKey: vk = VK_F18; break;
+        case NSF19FunctionKey: vk = VK_F19; break;
+        case NSF20FunctionKey: vk = VK_F20; break;
+        case NSF21FunctionKey: vk = VK_F21; break;
+        case NSF22FunctionKey: vk = VK_F22; break;
+        case NSF23FunctionKey: vk = VK_F23; break;
+        case NSF24FunctionKey: vk = VK_F24; break;
         case NSInsertFunctionKey: vk = VK_INSERT; extended = YES; break;
         case NSDeleteFunctionKey: vk = VK_DELETE; extended = YES; break;
         case NSHomeFunctionKey: vk = VK_HOME; extended = YES; break;
         case NSEndFunctionKey: vk = VK_END; extended = YES; break;
         case NSPageUpFunctionKey: vk = VK_PRIOR; extended = YES; break;
         case NSPageDownFunctionKey: vk = VK_NEXT; extended = YES; break;
+        case NSPrintScreenFunctionKey: vk = VK_SNAPSHOT; extended = YES; break;
+        case NSScrollLockFunctionKey: vk = VK_SCROLL; break;
+        case NSPauseFunctionKey: vk = VK_PAUSE; break;
+        case NSMenuFunctionKey: vk = VK_APPS; extended = YES; break;
+        case NSClearLineFunctionKey:
+        case NSClearDisplayFunctionKey: vk = VK_NUMLOCK; break; // Apple Clear / PC Num Lock
         case 0x7F:
         case 0x08: vk = VK_BACK; break;
         case 0x09: vk = VK_TAB; break;
@@ -2044,15 +2107,19 @@ enum {
         case ' ':  vk = VK_SPACE; break;
 
         // Numeric keypad keys (offset by 0xf600 in EventFilter)
-        case 0xf603: vk = VK_RETURN; extended = YES; break; // Keypad Enter
+        case 0xf603:
+        case 0xf60d: vk = VK_RETURN; extended = YES; break; // Keypad Enter
+        case 0xf609:
+        case 0xf619: vk = VK_TAB; break;                    // Keypad Tab / Backtab
+        case 0xf620: vk = VK_SPACE; break;                  // Keypad Space
         case 0xf62a: vk = VK_MULTIPLY; break;               // Keypad *
         case 0xf62b: vk = VK_ADD; break;                    // Keypad +
+        case 0xf62c:
+        case 0xf62e: vk = VK_DECIMAL; isNumpadDigitOrDecimal = YES; break; // Keypad . / ,
         case 0xf62d: vk = VK_SUBTRACT; break;               // Keypad -
-        case 0xf62e: vk = VK_DECIMAL; break;                // Keypad .
         case 0xf62f: vk = VK_DIVIDE; extended = YES; break; // Keypad /
         case 0xf63d: vk = VK_OEM_PLUS; break;               // Keypad =
-        case 0xf61b:
-        case 0xf619: vk = VK_CLEAR; break;                  // Keypad Clear
+        case 0xf61b: vk = VK_NUMLOCK; break;                // Legacy Keypad Clear / Num Lock
 
         // Punctuation & symbols
         case ';':
@@ -2086,7 +2153,10 @@ enum {
             else if (c >= '0' && c <= '9')
                 vk = VK_KEY_0 + (c - '0');
             else if (c >= 0xf630 && c <= 0xf639)
+            {
                 vk = VK_NUMPAD0 + (c - 0xf630);
+                isNumpadDigitOrDecimal = YES;
+            }
             break;
     }
 
@@ -2098,12 +2168,27 @@ enum {
         {
             if (vk != 0)
             {
+                if (vk == VK_NUMLOCK && pressed)
+                {
+                    desiredNumLockOn = !desiredNumLockOn;
+                }
+                else if (isNumpadDigitOrDecimal && pressed && desiredNumLockOn &&
+                         __atomic_load_n(&serverNumLockKnown, __ATOMIC_ACQUIRE) &&
+                         !__atomic_load_n(&serverNumLockOn, __ATOMIC_ACQUIRE))
+                {
+                    // Re-sync Num Lock if the remote server reset it (e.g. GDM/UAC handover)
+                    UINT32 syncFlags = [self _currentKeyboardSyncFlags];
+                    freerdp_input_send_synchronize_event(ctx->input, syncFlags);
+                }
+
                 DWORD vkLookup = extended ? (vk | KBDEXT) : vk;
                 DWORD scancode = GetVirtualScanCodeFromVirtualKeyCode(vkLookup, 4);
                 freerdp_input_send_keyboard_event_ex(ctx->input, pressed, NO, (UINT32)scancode);
             }
-            else
+            else if (c < 0xF600 || c > 0xF7FF)
             {
+                // Never forward unmapped internal numpad (0xF600-0xF6FF) or
+                // Apple function key Private Use Area (0xF700-0xF7FF) codes as Unicode.
                 UINT16 flags = pressed ? 0 : KBD_FLAGS_RELEASE;
                 freerdp_input_send_unicode_keyboard_event(ctx->input, flags, (UINT16)c);
             }
@@ -2212,12 +2297,27 @@ static BOOL rdp_EndPaint(rdpContext *context)
     return TRUE;
 }
 
+static BOOL rdp_SetKeyboardIndicators(rdpContext *context, UINT16 led_flags)
+{
+    if (!context)
+        return TRUE;
+
+    rdpChickenContext *c = (rdpChickenContext *)context;
+    RDPConnection *conn = (__bridge RDPConnection *)c->connection;
+    if (conn)
+    {
+        [conn handleServerKeyboardIndicators:(uint16_t)led_flags];
+    }
+    return TRUE;
+}
+
 static BOOL rdp_PreConnect(freerdp *instance)
 {
     NSLog(@"[RDPConnection] PreConnect callback invoked");
     instance->context->update->BeginPaint = rdp_BeginPaint;
     instance->context->update->EndPaint = rdp_EndPaint;
     instance->context->update->DesktopResize = rdp_DesktopResize;
+    instance->context->update->SetKeyboardIndicators = rdp_SetKeyboardIndicators;
 
     return TRUE;
 }
