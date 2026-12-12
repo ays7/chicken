@@ -4,10 +4,10 @@
 
 Only the latest release track of Chicken Fork receives active security updates and vulnerability patches.
 
-| Version | Supported          | Notes                                     |
-| ------- | ------------------ | ----------------------------------------- |
-| 2026.x  | :white_check_mark: | Active support (current release: 2026.12) |
-| < 2026  | :x:                | Unsupported legacy releases               |
+| Version | Supported          | Notes                                      |
+| ------- | ------------------ | ------------------------------------------ |
+| 2027.x  | :white_check_mark: | Active support (current release: 2027.1.0) |
+| < 2027  | :x:                | Unsupported legacy releases                |
 
 Users are strongly encouraged to keep their Chicken Fork installation up to date with the latest release.
 

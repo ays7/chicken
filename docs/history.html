@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Chicken Fork Version History: release changelogs for 2026.12.1, 2026.12, 2026.11, 2026.9, 2026.6, and complete 2002-2011 legacy archive." />
+  <meta name="description" content="Chicken Fork Version History: release changelogs for 2027.1.0, 2026.12.1, 2026.12, 2026.11, 2026.9, 2026.6, and complete 2002-2011 legacy archive." />
   <link rel="canonical" href="https://ays7.github.io/chicken/history.html" />
   <meta property="og:title" content="Chicken Fork &mdash; History" />
   <meta property="og:url" content="https://ays7.github.io/chicken/history.html" />
@@ -33,7 +33,7 @@
           <svg class="github-icon" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
           <span>GitHub</span>
         </a>
-        <a href="https://github.com/ays7/chicken/releases" target="_blank" rel="noopener noreferrer" class="version-pill" title="View releases on GitHub">v2026.12.1</a>
+        <a href="https://github.com/ays7/chicken/releases" target="_blank" rel="noopener noreferrer" class="version-pill" title="View releases on GitHub">v2027.1.0</a>
       </div>
     </div>
 
@@ -88,12 +88,28 @@
     <h1>Version History</h1>
     <p>The journey from 1998's <em>VNCViewer</em> and 2002's <em>Chicken of the VNC</em> to today's modern <strong>Chicken Fork</strong> spans over two decades of native macOS remote desktop engineering. Precompiled universal binaries and release disk images are available on <a href="https://github.com/ays7/chicken/releases" target="_blank"><strong>GitHub Releases</strong></a>.</p>
 
-    <h2>Modern Chicken Fork Releases (2026)</h2>
+    <h2>Modern Chicken Fork Releases (2026&ndash;2027)</h2>
+
+    <div class="release-card">
+      <div class="release-header">
+        <h3 class="release-title">Version 2027.1.0</h3>
+        <span class="release-date">December 12, 2026 &bull; Latest Release</span>
+      </div>
+      <ul class="release-features">
+        <li><strong>Full-Screen Session Bar HUD</strong>: Added an optional, collapsible floating bar in native macOS full-screen mode with four-edge docking (top, bottom, left, right), per-display placement on every active full-screen monitor (including spanned multi-monitor RDP), notch safe-area awareness, a new <strong>Full Screen</strong> preferences tab, and ad-hoc session support on the Touch Bar.</li>
+        <li><strong>Per-Connection Activation Shortcuts</strong>: Assign optional keyboard shortcuts per server in the Connections window (auto-picking <code>&#8984;1</code>&ndash;<code>&#8984;9</code>, <code>&#8984;0</code> or any custom combo) with live conflict highlighting to switch to open sessions or launch connections even from inside active full-screen VNC and RDP sessions.</li>
+        <li><strong>Bidirectional Image &amp; HTML Clipboard (RDP &amp; VNC)</strong>: Added full bidirectional clipboard sync for images and HTML rich text alongside Unicode plain text across both RDP and VNC Extended Clipboard, automatic background sync for macOS screenshots and Universal Clipboard, unified <strong>Edit &rarr; Paste</strong> and drag-and-drop auto-paste, and fixed trailing garbled characters on RDP text copies.</li>
+        <li><strong>FreeRDP 3.34.2 &amp; OpenSSL 4.1.1 Upgrades</strong>: Upgraded bundled universal static FreeRDP/WinPR and OpenSSL libraries with upstream stability, graphics scaling, and security fixes.</li>
+        <li><strong>RDP Numeric Keypad, Credential Prompts &amp; Auth Errors</strong>: Synchronized remote Num Lock and Caps Lock (fixing numpad digit input and mapping Clear to Num Lock), added a native modal RDP username/password prompt for missing or rejected NLA credentials, replaced raw hex error codes with localized messages, and defaulted new connections to an empty host.</li>
+        <li><strong>Display, Cursor &amp; Discovery Refinements</strong>: Locked viewer window aspect ratio in Fit-to-Window mode, resolved infinite resize loops on shared VNC servers, prevented background remote sessions from overwriting the macOS cursor, and filtered the local Mac out of Bonjour VNC scans.</li>
+        <li><strong>Complete 5-Language Localization &amp; Cleanup</strong>: Added full Ukrainian localization, restored complete UI translations across English, French, Italian, Japanese, and Ukrainian with widened dialogs, removed the unused CryptoSwift dependency, and added direct DMG downloads on the docs homepage.</li>
+      </ul>
+    </div>
 
     <div class="release-card">
       <div class="release-header">
         <h3 class="release-title">Version 2026.12.1</h3>
-        <span class="release-date">November 16, 2026 &bull; Latest Release</span>
+        <span class="release-date">November 16, 2026</span>
       </div>
       <ul class="release-features">
         <li><strong>Metal GPU Rendering</strong>: Switched remote desktop rendering from CPU-bound Core Graphics to an on-demand Apple Metal pipeline (with automatic Core Graphics fallback), delivering smoother frame updates, lower CPU usage, and improved battery life.</li>

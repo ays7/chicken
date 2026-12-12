@@ -42,6 +42,7 @@ Chicken Fork has undergone significant modernization to enhance stability, displ
 
 ## 📝 Release Notes
 
+* [Version 2027.1.0](release-notes/2027.1.0.md) — Full-Screen Session Bar HUD, per-connection activation shortcuts, bidirectional image & HTML clipboard (RDP & VNC), FreeRDP 3.34.2 & OpenSSL 4.1.1 upgrades, interactive RDP credential prompts, RDP numpad/Num Lock fixes, aspect-ratio locked Fit-to-Window mode, and complete 5-language localization including Ukrainian.
 * [Version 2026.12.1](release-notes/2026.12.1.md) — Metal GPU rendering, Retina/HiDPI RDP scaling, Windows LAN RDP discovery, Fit-to-Window / 1:1 scaling, instant ARD authentication, macOS trust store RDP verification, and ARC migration.
 * [Version 2026.12](release-notes/2026.12.md) — FreeRDP 3.33.1 and OpenSSL 4.1.0 upgrade with Apple VideoToolbox hardware H.264 decoding, multi-monitor full-screen RDP, fluid cursor handling, and styled Retina DMG installer.
 * [Version 2026.11](release-notes/2026.11.md) — Product renamed to **Chicken Fork**, version bump to 2026.11, and initial FreeRDP 3.32.2 integration.
