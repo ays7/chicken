@@ -1,3 +1,11 @@
+> [!IMPORTANT]
+> **This repository has moved to [ays7/chicken-fork](https://github.com/ays7/chicken-fork).**
+>
+> All active development, releases, and documentation now live at:
+> - **Repository:** https://github.com/ays7/chicken-fork
+> - **Releases:** https://github.com/ays7/chicken-fork/releases
+> - **Documentation:** https://ays7.github.io/chicken-fork/
+
 <p align="center">
   <img src="cotvnc/ChickenFork.png" alt="Chicken Fork Logo" width="200" />
 </p>
